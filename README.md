@@ -2,8 +2,8 @@
 
 > **An 8-bit combat-programming game for Android.** You are a combat-programmer:
 > you write *firmware* in a tiny assembly language for a robot on a 20×20 grid,
-> then pit it against preset bots and watch your **code** fight — one instruction
-> per tick, rendered in chunky ASCII.
+> then pit it against preset bots and watch your **code** fight as the simulation
+> advances one tick at a time in chunky ASCII.
 >
 > **The skill is programming, not reflexes.** Read the sensor ports, branch, fire,
 > manage heat. That's the whole game, and that's the fun.
@@ -34,26 +34,42 @@ glyphs and gives you a green-screen terminal to write and run firmware.
 
 ---
 
-## What's here (v0.3)
+## Opcode FIRELINE
+
+FIRELINE uses the same RF-8 assembly language to program a firefighting rover.
+Its six missions challenge you to suppress fires, navigate thin walls, and rescue
+civilians. [Get FIRELINE for Android on Google Play](https://play.google.com/store/apps/details?id=robofight.fireline).
+
+**FIRELINE Web** runs the same deterministic Kotlin engine as the Android app,
+compiled to WebAssembly. Choose a mission, edit and assemble firmware, and
+inspect the rover's state on a 20×20 grid. Missions open paused. **RUN** starts
+playback at the selected speed, **STEP** advances exactly one tick and pauses,
+and **RESET** stops playback and restores tick 0. Save firmware in the browser,
+import or export `.ASM` files, and share a mission and firmware with a link.
+[Play FIRELINE in your browser](https://opcode-fireline.appsystems.at/play/).
+
+---
+
+## Opcode Arena features
 
 - **RF-8 CPU** — a small 8-bit-class machine: 3 registers (`A`, `X`, `Y`), a
   stack, ~40 mnemonics, and robot state exposed as **memory-mapped I/O ports**
   (`HP`, `DIR`, `DIST`, `ANGLE`, `FIRE`, `HEAT`, …) — like a real embedded target.
 - **Assembler with real errors** — `line 5: unknown opcode 'SHOOTX'`,
   `line 9: undefined label 'idle'`, `immediate 300 out of range 0..255`.
-- **Deterministic arena** — 20×20 grid, one instruction per alive bot per tick,
-  projectiles at 1 cell/tick, heat-based anti-spam, shield, KO or best-HP-after-200.
+- **Deterministic arena** — 20×20 grid, moving projectiles, heat management,
+  shields, and knockout or timed match rules.
 - **5 preset bots** with distinct personalities — `HUNTER`, `TURTLE`, `SNAKE`,
   `CHAOS`, `WALKER` — plus **`MYBOT`**, your code.
-- **Two modes** in the Android app:
+- **Three screens** in the Android app:
   - **SHELL** — a file terminal (`DIR` / `EDIT` / `NEW` / `DEL`) + a full-height
     line-based editor, all kept above the Android soft keyboard.
   - **RUN** — bot selection, `RUN` / `STEP` / `RESET`, live telemetry, and an
     **execution monitor**: both bots' source code side by side, a `>` marker on the
     next or currently running opcode, and a live register line (`A X Y`, `SP`, `PC`, flags).
-- **A 66-check self-test** of the engine, run headlessly by `:engine:test`.
-- **Offline build path** — a script that assembles, dexes, aligns, and signs the
-  APK without touching the network (see *Build*).
+  - **CODES** — build, import, play, and share challenge codes.
+- **Opcode Arena: The Circuit** adds Arena Pack 1 and can import libraries
+  exported from the free app.
 
 The game brain (ISA, assembler, VM, world, simulator, presets) is **pure Kotlin
 with zero Android or framework dependencies**, so it is unit-testable and can run
@@ -66,15 +82,15 @@ headless on the JVM — the Android app is just a front-end on top.
 **Play it.** Install the debug/release APK on an Android device (API 24+):
 it starts in the shell with `MYBOT` already loaded. Tap the file to open the
 editor, edit if you like (or don't), then tap **RUN** — set one slot to `MYBOT`
-so your code is actually in the fight — and press **RUN** again. Watch your
-assembly come alive: the `>` marker walks down your code in the monitor while
-the register line ticks through the CPU's state. `STEP` advances one tick; `RESET` clears the board.
+so your code is actually in the fight — and press **RUN** again. Watch
+the `>` marker walk through your code in the monitor as the CPU registers
+update. `STEP` advances one tick. `RESET` clears the board.
 
-**Run the engine headlessly.** The test source set contains a runnable demo that
-plays a fight and prints the ASCII arena. It's wired to the `:engine` test classpath:
+**Run the Arena engine tests headlessly.** The suite covers the engine, arena
+rules, firmware fixtures, and challenge codes.
 
 ```bash
-./gradlew :engine:test          # runs the 66-check self-test + demo
+./gradlew :engine:test
 ```
 
 > Full user manual: **[MANUAL.md](MANUAL.md)**. The complete RF-8 language cheat
@@ -135,6 +151,16 @@ Android Studio, or:
 Toolchain: **AGP 9.4.1** (with built-in Kotlin), **Kotlin 2.2.10**,
 `compileSdk 37`, `minSdk 24`, `targetSdk 36`. The engine is a plain
 `kotlin("jvm")` library; the app is a `com.android.application` module.
+
+For a local FIRELINE Web preview, run the development distribution task above,
+then serve the console with the repository's MIME-aware HTTP server.
+
+```bash
+python docs/web/w3/serve_mjs.py 8765 fireline-web
+```
+
+Open [the local console](http://127.0.0.1:8765/console.html). The optimized build
+and IIS package are documented in [FIRELINE Web deployment](docs/DEPLOY-IIS-WASM.md).
 
 **Offline.** Once the Gradle wrapper, dependencies, JDK and Android SDK are
 available locally, `bash build-android.sh` builds the signed Free release as
@@ -231,8 +257,8 @@ room.
     the game brain is testable headlessly.
   - The combat model must stay **deterministic** (one instruction per alive bot, fixed
     order). No hidden randomness in the core step.
-  - Add a check to `engine/src/test/kotlin/robofight/Tests.kt` for anything you touch,
-    and make sure `./gradlew :engine:test` is green.
+  - Add regressions to the affected module's test suite. The RF-8 core and FIRELINE
+    engine run their shared tests on the JVM and WebAssembly.
   - The 16-color palette and glyph set live in [DESIGN.md §3](DESIGN.md) — keep the
     aesthetic if you're touching rendering.
 
@@ -251,6 +277,8 @@ PRs, forks, and "I built a bot and it's weird but cool" are all welcome.
 | **[RF8-PLATFORM-SPEC.md](RF8-PLATFORM-SPEC.md)** | Shared RF-8 contract — frozen ISA v1, extensible port registry, compatibility rules, and approved shield timing. |
 | **[PLAN-RF8-MULTIAPP.md](PLAN-RF8-MULTIAPP.md)** | Implementation handoff for extracting the RF-8 core and adding FIRELINE as a separately built app and world engine. |
 | **[FIRELINE-DESIGN.md](FIRELINE-DESIGN.md)** | RF-8: FIRELINE game specification — deterministic fire model, missions, ports, UI, tests, and MVP acceptance criteria. |
+| **[FIRELINE-WEB.md](docs/FIRELINE-WEB.md)** | Browser console behavior, shared engine, firmware storage, and share links. |
+| **[DEPLOY-IIS-WASM.md](docs/DEPLOY-IIS-WASM.md)** | Optimized WebAssembly build and IIS deployment package. |
 | **[MANUAL.md](MANUAL.md)** | User manual — the two modes, the shell, the RF-8 language, combat rules, troubleshooting. |
 | **[PLAN-M3-ANDROID.md](PLAN-M3-ANDROID.md)** | The plan that moved us from LibGDX to a pure native-Android app. |
 | **[IDEA.md](IDEA.md)** | The one-line seed it all started from. |
@@ -259,8 +287,9 @@ PRs, forks, and "I built a bot and it's weird but cool" are all welcome.
 
 ## License & status
 
-**Status:** pre-1.0 (v0.3), actively in flux, and explicitly a learning/experiment
-project. No warranty, and the API is allowed to move.
+**Versions in this checkout.** Opcode Arena 0.8, The Circuit 1.1, and
+Opcode FIRELINE 0.1 for Android. FIRELINE Web is available in the browser.
+This remains a learning and experimentation project. No warranty.
 
 **License:** [MIT](LICENSE) — short and permissive. Use it, fork it, ship it; just
 keep the copyright notice in the source.
