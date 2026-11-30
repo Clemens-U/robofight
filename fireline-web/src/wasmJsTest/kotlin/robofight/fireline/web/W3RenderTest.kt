@@ -220,6 +220,8 @@ class W3RenderTest {
         val problems = WebLibrary.sourceProblems(draft.source)
         assertTrue(problems.isNotEmpty(), "the assembler must refuse this draft")
         val state = ConsoleUiState(editDraft = draft.copy(problems = problems))
+        val htmlWithUnsafeName = render(state.copy(editDraft = draft.copy(name = "BAD\"<.ASM")))
+        assertTrue(htmlWithUnsafeName.contains("value=\"BAD&quot;&lt;.ASM\""), htmlWithUnsafeName)
         val html = render(state)
         assertTrue(html.contains("class=\"flags asmerr\""), html)
         assertTrue(html.contains("line "), problems.toString())

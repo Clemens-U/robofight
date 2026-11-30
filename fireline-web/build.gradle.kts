@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+
 // RF-8: FIRELINE WEB CONSOLE data layer (docs/FIRELINE-WEB.md §13 architecture,
 // §15 frozen v1 layout, §9 W3).
 //
@@ -15,7 +17,6 @@
 // `:fireline-engine` has one because the Android modules consume it through jvm,
 // and nothing consumes this module from the Android side.
 
-@OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }

@@ -17,9 +17,8 @@ OUT = HERE / "probe19_fixture.html"
 
 GRID = 20
 ROWS = 21
-TRACKS = 22
 BLOCK_GLYPH = "\u2588"
-CARETS = {"e": "\u25b8", "w": "\u25bf", "n": "\u25b4", "s": "\u25be"}
+CARETS = {"e": "&gt;", "w": "&lt;", "n": "^", "s": "v"}
 # Mission 02 / CORRIDOR wall runs (row-major, 0-based world coordinates), plus the rover cell.
 WALLS = ([(x, 3) for x in list(range(0, 2)) + list(range(4, 20))]
          + [(x, 4) for x in range(4, 20)]
@@ -38,7 +37,7 @@ def style_block() -> str:
 def grid_html(cell: int, dirs: list) -> str:
     cells = []
     for y in range(ROWS):
-        for x in range(TRACKS):
+        for x in range(GRID + 1):
             if x == 0 and y == 0:
                 cells.append('<span class="corner"></span>')
                 continue

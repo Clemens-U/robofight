@@ -20,19 +20,21 @@ android {
         versionName = "0.8"
     }
 
-    // CI-safe signing: the release keystore files exist only on the local
-    // signing machine (git-ignored). Without them the release buildType
-    // falls back to AGP's default signing instead of crashing at
-    // configuration time. Local behavior with the keystore present is
-    // unchanged.
-    val releaseKeystore = rootProject.file("robofight.keystore")
+    // Release signing is optional for source-only builds. The shell build
+    // supports explicit signing inputs as well as the local default files.
+    val releaseKeystore = rootProject.file(
+        providers.environmentVariable("ROBOFIGHT_KEYSTORE").orElse("robofight.keystore").get(),
+    )
     signingConfigs {
-        if (releaseKeystore.exists()) {
+        if (releaseKeystore.isFile) {
             create("release") {
-                val keystorePasswordFile = rootProject.file("keystore.pass")
+                val passwordFile = providers.environmentVariable("ROBOFIGHT_KEYSTORE_PASS_FILE")
+                    .orElse("keystore.pass").get()
                 storeFile = releaseKeystore
-                storePassword = keystorePasswordFile.readText().trim()
-                keyAlias = "robofight"
+                storePassword = providers.environmentVariable("ROBOFIGHT_KS_PASS").orNull
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: rootProject.file(passwordFile).readText().trim()
+                keyAlias = providers.environmentVariable("ROBOFIGHT_ALIAS").orElse("robofight").get()
                 keyPassword = storePassword
             }
         }
@@ -43,7 +45,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            if (releaseKeystore.exists()) {
+            if (releaseKeystore.isFile) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }

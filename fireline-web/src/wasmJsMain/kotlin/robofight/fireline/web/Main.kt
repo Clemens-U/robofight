@@ -16,7 +16,7 @@ import robofight.fireline.Mission
  * only (1) keeps which mission is open and which shell state the render layer
  * draws (pacing, editor draft, share link, library), (2) hands the model plus
  * that run to the render function, (3) assigns the result to one DOM node's
- * innerHTML, and (4) maps clicks to `ConsoleRun.step()` / `run()` / `reset()`,
+ * innerHTML, and (4) maps clicks to `ConsoleRun.step()` / `reset()`,
  * to the pacing timer, and to the §8 storage codec (`WebLibrary`). The same
  * `MissionSession` the Android MISSION screen drives is behind those run calls,
  * which is what §13 asks for ("two UIs drifting" is the risk this split exists
@@ -56,6 +56,7 @@ private var seedOverride = Permalink.AUTHORED_SEED
 
 /** Pacing timer handle (`setTimeout` id, 0 when nothing is scheduled). */
 private var tickTimer: Int = 0
+private var playbackRunning = false
 
 /** What the last completed render built its markup for (W3 record 16): the measured pair column and
  *  the cell edge derived from it. The follow-up pass re-renders only when a fresh measurement would
@@ -78,20 +79,29 @@ fun startFirelineConsole() {
  *  the store-name contract the exported and shared firmwares use, gate G5), after
  *  giving a `#run=` permalink the chance to define the state instead. */
 private fun openStartupMission() {
-    if (openFromPermalink(currentFragment())) return
+    val fragment = currentFragment()
+    val section = when (fragment) {
+        "#${ConsoleRender.ID_MISSIONS}" -> ConsoleRender.ID_MISSIONS
+        "#${ConsoleRender.ID_LIBRARY_LIST}" -> ConsoleRender.ID_LIBRARY_LIST
+        else -> null
+    }
+    if (section == null && openFromPermalink(fragment)) return
     openReferenceMission(STARTUP_MISSION_ID)
     /* Two passes (W3 record 16): the first render had no measured column yet because the
        container was empty, this one measures the pair the first render laid out and hands that
        width to the grid scaling. */
     relayout()
+    if (section != null) scrollToConsole(section)
 }
 
-private fun openReferenceMission(missionId: Int) {
+private fun openReferenceMission(missionId: Int, revealConsole: Boolean = false) {
     val mission = model.missions.firstOrNull { it.id == missionId } ?: return
+    pausePlayback()
     openRun = model.openMission(missionId, mission.referenceSource, referenceName(mission))
     seedOverride = Permalink.AUTHORED_SEED
     uiState = uiState.copy(firmwareMissionId = missionId, editDraft = null)
-    schedule()
+    refresh()
+    if (revealConsole) scrollToConsole(ConsoleRender.ID_CONSOLE)
 }
 
 /**
@@ -112,6 +122,7 @@ private fun openFromPermalink(fragment: String): Boolean {
         uiState = uiState.copy(statusLine = "share link refused: " + draft.problems.joinToString(" | "))
         return false
     }
+    pausePlayback()
     openRun = (draft as ConsoleModel.DraftResult.Accepted).run
     seedOverride = ok.seedOverride
     uiState = uiState.copy(
@@ -119,7 +130,7 @@ private fun openFromPermalink(fragment: String): Boolean {
         editDraft = null,
         statusLine = "opened from a share link",
     )
-    schedule()
+    refresh()
     return true
 }
 
@@ -129,19 +140,30 @@ private fun openFromPermalink(fragment: String): Boolean {
  *  timer hop per tick with no speed limit (§15.4). Stops on a finished run. */
 private fun schedule() {
     cancelTickTimer()
-    updateState()
-    render()
+    refresh()
+    scheduleTick()
+}
+
+private fun scheduleTick() {
     val run = openRun ?: return
-    if (run.finished || run.guardReached) return
+    if (run.finished || run.guardReached) playbackRunning = false
+    if (!playbackRunning) return
     val delayMs = if (uiState.panic) 0 else 1000 / uiState.speed
     tickTimer = setTimeout({ tickOnce() }, delayMs)
 }
 
 private fun tickOnce() {
     tickTimer = 0
+    if (!playbackRunning) return
     val run = openRun ?: return
     run.step()
-    schedule()
+    refreshRunReadouts(run)
+    scheduleTick()
+}
+
+private fun pausePlayback() {
+    playbackRunning = false
+    cancelTickTimer()
 }
 
 private fun cancelTickTimer() {
@@ -163,6 +185,18 @@ private fun togglePanic() {
 }
 
 // ---------------------------------------------------------------- state + actions
+
+private fun refresh() {
+    updateState()
+    render()
+}
+
+private fun refreshRunReadouts(run: ConsoleRun) {
+    // Replacing a button between pointer down and up can discard the click.
+    for ((selector, html) in ConsoleRender.renderRunReadouts(model, run, renderedColumnPx)) {
+        replaceRegion(SHELL_CONTAINER_ID, selector, html)
+    }
+}
 
 private fun updateState() {
     val store = WebLibrary.decode(readStored(WebLibrary.STORAGE_KEY))
@@ -196,34 +230,45 @@ private fun assemblerNote(run: ConsoleRun): String =
         " source lines. " + ConsoleRender.DEFAULT_ASSEMBLER_NOTE_TAIL
 
 private fun stepRun() {
-    cancelTickTimer()
-    openRun?.step()
-    schedule()
+    pausePlayback()
+    val run = openRun ?: return
+    run.step()
+    refreshRunReadouts(run)
 }
 
 private fun runRun() {
-    cancelTickTimer()
-    openRun?.run()
-    schedule()
+    if (openRun == null || playbackRunning) return
+    playbackRunning = true
+    scheduleTick()
 }
 
 private fun resetRun() {
-    openRun?.reset()
-    schedule()
+    pausePlayback()
+    val run = openRun ?: return
+    run.reset()
+    refreshRunReadouts(run)
 }
 
 // ----------------------------------------------------------------------- editor
 
 private fun startEditing() {
     val run = openRun ?: return
-    cancelTickTimer()
+    pausePlayback()
     uiState = uiState.copy(editDraft = EditDraft(source = run.session.firmwareSource, name = run.firmwareName))
     render()
 }
 
 private fun cancelEditing() {
     uiState = uiState.copy(editDraft = null)
-    schedule()
+    refresh()
+}
+
+private fun rememberEditorDraft() {
+    val draft = uiState.editDraft ?: return
+    uiState = uiState.copy(editDraft = draft.copy(
+        source = readTextValue(ConsoleRender.ID_EDITOR_SOURCE),
+        name = readTextValue(ConsoleRender.ID_EDITOR_NAME),
+    ))
 }
 
 /** APPLY (§12a D4): the draft goes through `WebInputLimits` and the real RF-8
@@ -244,10 +289,11 @@ private fun applyEditorDraft() {
         render()
         return
     }
+    pausePlayback()
     openRun = (draft as ConsoleModel.DraftResult.Accepted).run
     seedOverride = Permalink.AUTHORED_SEED
     uiState = uiState.copy(editDraft = null, statusLine = "applied $normalizedName (mission ${run.missionId})")
-    schedule()
+    refresh()
 }
 
 // -------------------------------------------------------- library / import / export
@@ -276,6 +322,7 @@ private fun loadLibraryFirmware(name: String) {
         render()
         return
     }
+    pausePlayback()
     openRun = (draft as ConsoleModel.DraftResult.Accepted).run
     seedOverride = Permalink.AUTHORED_SEED
     uiState = uiState.copy(
@@ -285,7 +332,8 @@ private fun loadLibraryFirmware(name: String) {
         statusLine = "loaded ${entry.name} into mission $missionId",
     )
     persistLibrary()
-    schedule()
+    refresh()
+    scrollToConsole(ConsoleRender.ID_CONSOLE)
 }
 
 private fun deleteLibraryFirmware(name: String) {
@@ -325,6 +373,7 @@ private fun importFirmwareFile(fileName: String, sourceText: String) {
         render()
         return
     }
+    pausePlayback()
     openRun = (draft as ConsoleModel.DraftResult.Accepted).run
     seedOverride = Permalink.AUTHORED_SEED
     uiState = uiState.copy(
@@ -334,7 +383,8 @@ private fun importFirmwareFile(fileName: String, sourceText: String) {
         statusLine = "imported $name into mission $missionId",
     )
     persistLibrary()
-    schedule()
+    refresh()
+    scrollToConsole(ConsoleRender.ID_CONSOLE)
 }
 
 /** COPY: the full page URL plus the `#run=` fragment (§8: the payload stays in
@@ -392,13 +442,15 @@ private fun render(scheduleFollowUpLayout: Boolean = true) {
     onClick(ConsoleRender.ID_EDIT) { startEditing() }
     onClick(ConsoleRender.ID_APPLY) { applyEditorDraft() }
     onClick(ConsoleRender.ID_EDITOR_CANCEL) { cancelEditing() }
+    onInput(ConsoleRender.ID_EDITOR_SOURCE) { rememberEditorDraft() }
+    onInput(ConsoleRender.ID_EDITOR_NAME) { rememberEditorDraft() }
     onClick(ConsoleRender.ID_SAVE) { saveCurrentFirmware() }
     onClick(ConsoleRender.ID_CLEAR_LIBRARY) { clearLibrary() }
     for (speed in ConsoleRender.SPEED_CHOICES) {
         onClick(ConsoleRender.speedButtonId(speed)) { setSpeed(speed) }
     }
     for (row in model.pickerRows()) {
-        onClick(ConsoleRender.openCardButtonId(row.id)) { openReferenceMission(row.id) }
+        onClick(ConsoleRender.openCardButtonId(row.id)) { openReferenceMission(row.id, revealConsole = true) }
     }
     for (entry in uiState.library.entries) {
         onClick(ConsoleRender.libraryLoadButtonId(entry.name)) { loadLibraryFirmware(entry.name) }
@@ -470,11 +522,20 @@ private fun watchWindowResize(handler: () -> Unit): Unit =
 private fun setInnerHtml(id: String, html: String): Unit =
     js("""{ const node = document.getElementById(id); if (node) node.innerHTML = html; }""")
 
+private fun replaceRegion(shellId: String, selector: String, html: String): Unit =
+    js("""{ const node = document.getElementById(shellId)?.querySelector(selector); if (node) node.outerHTML = html; }""")
+
+private fun scrollToConsole(id: String): Unit =
+    js("""{ document.getElementById(id)?.scrollIntoView({ block: "start" }); }""")
+
 private fun onClick(id: String, handler: () -> Unit): Unit =
     js("""{ const node = document.getElementById(id); if (node) node.addEventListener("click", () => handler()); }""")
 
 private fun onChange(id: String, handler: () -> Unit): Unit =
     js("""{ const node = document.getElementById(id); if (node) node.addEventListener("change", () => handler()); }""")
+
+private fun onInput(id: String, handler: () -> Unit): Unit =
+    js("""{ const node = document.getElementById(id); if (node) node.addEventListener("input", () => handler()); }""")
 
 /** Value of the editor's `<textarea>` / store-name `<input>` at click time. */
 private fun readTextValue(id: String): String =

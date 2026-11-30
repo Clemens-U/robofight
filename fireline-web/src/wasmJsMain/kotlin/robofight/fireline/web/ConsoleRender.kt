@@ -158,6 +158,21 @@ object ConsoleRender {
         return out.toString()
     }
 
+    /** Regions that change with the simulation. Leave the controls and editor mounted. */
+    fun renderRunReadouts(model: ConsoleModel, run: ConsoleRun, worldColumnPx: Int): List<Pair<String, String>> {
+        val row = model.row(run.missionId) ?: error("console run for mission ${run.missionId} has no picker row")
+        return listOf(
+            "#$ID_PROMPT_ATTR" to promptLine(run),
+            ".objline" to objectivesLine(run, row),
+            ".grid" to WorldGrid.gridHtml(run.currentWorld, worldColumnPx),
+            ".statusbar" to statusLine(run),
+            "#$ID_SOURCE" to sourcePane(run.sourceLines(), run.telemetry().instructionLine),
+            ".pairfirm > .fields" to fieldsBand(STATE_BAND_TITLE, stateBandCells(run)),
+            "#$ID_CONSOLE + .fields" to fieldsBand(TELEMETRY_BAND_TITLE, telemetryBandCells(run)),
+            ".cols" to explanationColumns(run),
+        )
+    }
+
     /**
      * HTML escaping for text the console did not author - the firmware source is
      * user-supplied code, and a `<script>` in a comment line must render as
@@ -303,7 +318,7 @@ object ConsoleRender {
         val pane = if (state.editDraft == null) {
             sourcePane(lines, run.telemetry().instructionLine)
         } else {
-            editorPane(state.editDraft.source)
+            editorPane(state.editDraft)
         }
         // Statement form with explicit appends, not one long `+` chain: the W3
         // close-out proved Kotlin 2.3.20's wasm backend folds a `+` chain whose tail
@@ -325,13 +340,13 @@ object ConsoleRender {
      *  store name next to it, APPLY / CANCEL under them. Line numbers are not
      *  shown while editing; they belong to the read-only pane, and APPLY returns
      *  to it. */
-    private fun editorPane(draftSource: String): String =
+    private fun editorPane(draft: EditDraft): String =
         "<textarea class=\"source editor\" id=\"" + ID_EDITOR_SOURCE +
             "\" spellcheck=\"false\" autocomplete=\"off\" autocapitalize=\"off\" wrap=\"off\">" +
-            escapeHtml(draftSource) + "</textarea>" +
+            escapeHtml(draft.source) + "</textarea>" +
             "<div class=\"editorname\"><label for=\"" + ID_EDITOR_NAME + "\">store name</label>" +
             "<input id=\"" + ID_EDITOR_NAME + "\" type=\"text\" spellcheck=\"false\" autocomplete=\"off\"" +
-            " placeholder=\"NAME.ASM\"></div>"
+            " value=\"" + escapeHtml(draft.name) + "\" placeholder=\"NAME.ASM\"></div>"
 
     /** The control block, the one place §15.4 allows for `RUN` / `STEP` / `RESET`.
      *  Structure and wording are `run_controls()` of `docs/web/gen_web_mockups.py`:

@@ -6,6 +6,10 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://opcode-fireline.appsystems.at/play/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://opcode-fireline.appsystems.at/privacy/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

@@ -95,24 +95,26 @@ robofight/
       Firmware.kt         assembler wrapper + error surfacing
       BotSlot.kt          A/B bot selection (presets + files)
     src/main/assets/      MYBOT.asm starter + Press Start 2P font
-  engine/               PURE Kotlin — the game brain, no Android
+  engine/               Opcode Arena world and combat simulation
     src/main/kotlin/robofight/
-      isa/        ISA.kt      opcodes, encodings
-      assembler/  Assembler.kt
-      vm/         Vm.kt       the CPU
       world/      World.kt    grid, bots, projectiles
                 Simulator.kt  per-tick step
                 TextGrid.kt   shared ASCII renderer
                 Presets.kt    the 5 bots
     src/test/kotlin/    Tests.kt (self-test) + Demo.kt (headless fight)
+  rf8-core/             shared RF-8 ISA, assembler, disassembler, and VM
+  fireline-engine/      shared FIRELINE simulation and mission session
+  fireline-app/         FIRELINE Android app
+  fireline-web/         FIRELINE WebAssembly console
   firmware/             the 5 presets + MYBOT, as .asm sources
-  build-android.sh      offline aapt2→kotlinc→d8→apksigner pipeline
+  build-android.sh      offline Gradle build for the signed Free APK
   DESIGN.md             locked design spec (the source of truth)
   MANUAL.md             user manual (v1)
   PLAN-M3-ANDROID.md    the plan that took us to native Android
 ```
 
-Dependency graph: `:app → :engine`. That's the whole app.
+Arena dependencies run from `:app` through `:engine` to `:rf8-core`.
+The FIRELINE Android app and web console share `:fireline-engine` and `:rf8-core`.
 
 ---
 
@@ -125,6 +127,8 @@ Android Studio, or:
 ```bash
 ./gradlew :engine:test :app:testFreeDebugUnitTest :app:testProDebugUnitTest
 ./gradlew :app:assembleFreeDebug :app:assembleProDebug
+./gradlew :fireline-app:assembleDebug :fireline-app:assembleRelease
+./gradlew :fireline-web:wasmJsNodeTest :fireline-web:wasmJsNodeDevelopmentLibraryDistribution
 ./gradlew :app:bundleFreeRelease :app:bundleProRelease  # signed store AABs when the local keystore is present
 ```
 
@@ -132,13 +136,12 @@ Toolchain: **AGP 9.4.1** (with built-in Kotlin), **Kotlin 2.2.10**,
 `compileSdk 37`, `minSdk 24`, `targetSdk 36`. The engine is a plain
 `kotlin("jvm")` library; the app is a `com.android.application` module.
 
-**Offline / air-gapped.** `build-android.sh` builds and signs `opcode-arena.apk`
-without any network access, driving the SDK's native tools directly
-(`aapt2 → kotlinc → jar → d8 → inject → zipalign → apksigner`). It's useful when
-Maven/AGP can't be reached. Note it is **host-specific** (it references the
-original author's JDK, `kotlinc`, SDK, and Python paths at the top of the file) —
-treat it as a recipe, adjust the `JAVA_HOME` / `KOTLINC_JAR` / `SDK` block to
-your machine, or use Gradle above if you have connectivity.
+**Offline.** Once the Gradle wrapper, dependencies, JDK and Android SDK are
+available locally, `bash build-android.sh` builds the signed Free release as
+`opcode-arena.apk`. It uses the local keystore and password file by default.
+`bash run-headless-tests.sh` runs the Arena, FIRELINE and RF-8 JVM suites
+from the same Gradle cache. FIRELINE's WebAssembly tasks use Node.js and npm
+from `PATH`.
 
 ---
 

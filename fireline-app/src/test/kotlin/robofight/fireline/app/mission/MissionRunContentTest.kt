@@ -36,7 +36,7 @@ class MissionRunContentTest {
         val telemetry = session.telemetry()
         val description = MissionRunSurface.gridContentDescription(
             missionId = 2,
-            finished = session.finished,
+            statusLabel = "PAUSED",
             telemetry = telemetry,
             thinWalls = EdgeWallGeometry
                 .segmentsOf(session.currentWorld.wallVertRowMajor(), session.currentWorld.wallHorizRowMajor())
@@ -47,6 +47,7 @@ class MissionRunContentTest {
         assertEquals(2, telemetry.roverX)
         assertEquals(7, telemetry.roverY)
         assertEquals("S", telemetry.roverFacing)
+        assertTrue(description.startsWith("MISSION GRID paused mission 02"), description)
         assertTrue(description.contains("rover at x 2 y 7 facing S"), description)
         assertTrue(description.contains("tick 12 of"), description)
         // The old broken shape must be gone: the VM registers are not the rover.
@@ -64,11 +65,12 @@ class MissionRunContentTest {
         assertEquals(13, segments.size, "mission 06 GO AROUND carries 13 vertical edge segments")
         val description = MissionRunSurface.gridContentDescription(
             missionId = mission.id,
-            finished = false,
+            statusLabel = "RUNNING",
             telemetry = session.telemetry(),
             thinWalls = segments.size,
         )
         assertTrue(description.contains("thin walls 13"), description)
+        assertTrue(description.startsWith("MISSION GRID running mission 06"), description)
     }
 
     @Test

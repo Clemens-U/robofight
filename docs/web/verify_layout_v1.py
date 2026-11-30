@@ -329,23 +329,28 @@ def shell_css_gate_for_15_9():
         return c[i:c.find("}", i)] if i >= 0 else ""
 
     nose = rule(".cell.rover .nose{")
-    check("15.9 the facing caret is absolutely anchored, not a static hint",
-          "position:absolute" in nose and nose != "", nose[:70])
-    check("15.9 the caret scales with the measured cell token (0.6, clamped 7..13px: 13 at 26px, 9 at 15px, 7 at 11px)",
-          "clamp(7px, calc(var(--cell, 11px) * 0.6), 13px)" in nose
-          and "font-size:8px" not in nose, nose[nose.find("font-size"):][:64])
+    check("15.9 the facing marker is a text glyph on the cell edge",
+          all(s in nose for s in ("position:absolute", "color:var(--green)", "font-style:normal")),
+          nose[:110])
+    check("15.9 the facing glyph scales with the measured cell",
+          "--nose-size:clamp(6px, calc(var(--cell, 11px) * 0.34), 9px)" in rule(".cell.rover{")
+          and "font-size:var(--nose-size)" in nose, nose[:110])
     anchored = 0
-    for d, edge in (("e", "right:0"), ("w", "left:0"), ("n", "top:0"), ("s", "bottom:0")):
+    for d, edge, centering in (("e", "right", "translateY"), ("w", "left", "translateY"),
+                                ("n", "top", "translateX"), ("s", "bottom", "translateX")):
         r = rule(".cell.rover .nose.nose-%s{" % d)
-        anchored += 1 if ("transform:translate" in r and edge in r) else 0
-    check("15.9 each named direction anchors its caret on the facing cell edge",
+        padding = rule(".cell.rover:has(.nose-%s){" % d)
+        space = "inline" if d in ("e", "w") else "block"
+        if edge + ":0" in r and centering + "(-50%)" in r \
+                and f"padding-{edge}:var(--nose-{space}-space)" in padding:
+            anchored += 1
+    check("15.9 each direction reserves space and paints on the facing edge",
           anchored == 4, "anchored rules: %d of 4" % anchored)
     check("15.9 the caret direction is named in the markup, not guessed by the shell",
           "noseDirectionClass" in c, "the shell comments must name the markup contract")
 
     wall = rule(".cell.wall{")
     wallglyph = rule(".cell.wall > *{")
-    caret = rule(".cell.rover .nose{")
     check("15.9 the block is the cell's own paint: the wall token fills the whole cell box, clipped",
           "background:var(--wall)" in wall and "var(--wall)" in wall and "overflow:hidden" in wall, wall[:100])
     check("15.9 the block glyph stays in the DOM as hidden text (400 text cells, §15.6)",
@@ -353,9 +358,6 @@ def shell_css_gate_for_15_9():
     check("15.9 the hidden glyph stays hidden where the frozen narrow rule re-states a cell font size",
           c.count(".cell.wall > *{font-size:1px;color:transparent}") == 2
           and ".cell.wall{font-size:11px}" in c, "desktop rule + the max-width:900px media rule")
-    check("15.9 the facing caret is painted on the cell edge and rides the measured cell (0.6, clamped 7..13px)",
-          "position:absolute" in caret and "clamp(7px, calc(var(--cell, 11px) * 0.6), 13px)" in caret
-          and "line-height:1" in caret, caret[:100])
     check("15.9 the wall key in the frozen legend is the block the grid draws",
           g.count('<span class="wall">&#x2588;</span>') == 1, "legend wall swatch")
     # The arithmetic lives in the render layer's measured note, not in a second inline token.

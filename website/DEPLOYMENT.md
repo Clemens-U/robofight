@@ -28,6 +28,11 @@ switcher, copies the PHP event endpoint and shared bilingual privacy policy into
 both roots, applies domain-specific manifests, robots files, sitemaps and 404
 pages, and packages each deployment independently.
 
+The FIRELINE home page links to the browser console at `/play/`. For a new
+site, also build and deploy the separate console package. For an existing site,
+copy the landing-page build over the document root and keep its `play/` directory.
+See [FIRELINE console deployment](../docs/DEPLOY-IIS-WASM.md).
+
 ## IIS deployment
 
 1. Create DNS for `opcode-arena.appsystems.at` and

@@ -114,18 +114,11 @@ object WorldGrid {
     }
 
     /**
-     * E4 (15.8): the four cell-border anchors inside the grid's padding box, as arithmetic over the
-     * measured cell (the same token `cellStyleAttr` writes). The 400 cell nodes fill the padding box
-     * exactly (`x` from 0 to `GRID * cell`, `y` from 0 to `GRID * cell`); the ruler labels are
-     * absolute children parked in the 2px padding margins, which is why the box is
-     * `GRID_TRACK_CELLS * cell + 2` wide while a CONTENT column is `x * cell` (browser measurement,
-     * `docs/EDGE-E4-RECORD.md` section 7: the rover at engine x 17 sits at padding left `1 + 17 *
-     * cell`). Row 0 of the grid is the
-     * ruler row, so cell row `y` starts one cell below the top edge. A wall is painted ON one of
-     * these four borders and never inside a cell. `LABEL_TRACK_CELLS` belongs to the box arithmetic
-     * in [cellSizePx], not to a content anchor; adding it here shifts every wall two cells right.
+     * Thin-wall anchors are relative to the grid's padding box. The playable
+     * cells start after the two-cell-wide row label column and the one-cell-high
+     * column label row. Use the same cell size as the CSS tracks.
      */
-    fun cellLeftBorderPx(x: Int, cellPx: Int): Int = x * cellPx
+    fun cellLeftBorderPx(x: Int, cellPx: Int): Int = (LABEL_TRACK_CELLS + x) * cellPx
     fun cellRightBorderPx(x: Int, cellPx: Int): Int = cellLeftBorderPx(x + 1, cellPx)
     fun cellTopBorderPx(y: Int, cellPx: Int): Int = (y + 1) * cellPx
     fun cellBottomBorderPx(y: Int, cellPx: Int): Int = cellTopBorderPx(y + 1, cellPx)
@@ -235,15 +228,15 @@ object WorldGrid {
      *  is how `WorldGridTest` and the browser check address one cell.
      *
      *  E4 (15.8): the grid closes with the thin edge wall overlay of the world's layout
-     *  (`wallSegmentsHtml`), after all 400 cells and before `</div>`: a wall-free mission (every
-     *  mission but 06 today) emits an empty string, so its markup stays byte-identical.
+     *  (`wallSegmentsHtml`), after all 400 cells and before `</div>`. Layouts without thin
+     *  walls emit an empty overlay.
      *  `worldColumnPx` is the measured column `Main.kt` relayout passes; a caller that has not
      *  measured passes nothing and gets the §15.5 floor cell. */
     fun gridHtml(world: FirelineWorld, worldColumnPx: Int = 0): String {
         val sb = StringBuilder("<div class=\"grid\">")
         sb.append("<span class=\"corner\"></span>")
         for (x in 0 until GRID) sb.append("<span class=\"ruler\">").append(decPad(x, 2)).append("</span>")
-        val nose = noseCaret(TextGrid.dirName(world.rover.facing))
+        val nose = ConsoleRender.escapeHtml(noseCaret(TextGrid.dirName(world.rover.facing)))
         for (y in 0 until GRID) {
             sb.append("<span class=\"ruler\">").append(decPad(y, 2)).append("</span>")
             for (x in 0 until GRID) sb.append(cellHtml(world, x, y, nose))
@@ -336,23 +329,20 @@ object WorldGrid {
         if (dirName.length == 1 && dirName[0].lowercase() in "eswn") "nose-" + dirName.lowercase() else ""
 
     /**
-     * Facing caret inside the rover cell: the four glyphs `grid_html()`'s
-     * `dir_caret` table uses (U+25B8 U+25BE U+25C2 U+25B4), keyed by the
-     * engine's own `TextGrid.dirName` letters. Public so `WorldGridTest` can
-     * assert that the drawn caret follows `TelemetrySnapshot.roverFacing`.
+     * ASCII facing glyphs, keyed by the engine's direction letters.
      */
     fun noseCaret(dirName: String): String = when (dirName) {
-        "E" -> "▸"
-        "S" -> "▾"
-        "W" -> "◂"
-        "N" -> "▴"
+        "E" -> ">"
+        "S" -> "v"
+        "W" -> "<"
+        "N" -> "^"
         else -> ""
     }
 
     private const val LEGEND_HTML = """<div class="legend">
 <b><span class="wall">&#x2588;</span> wall</b>
 <b><span class="edgebar"></span> thin wall, blocks the way</b>
-<b><span class="rover">R</span><span class="nose-txt">&#x25b8;</span> rover + facing</b>
+<b><span class="rover">R</span><span class="nose-txt">&gt;</span> rover + facing</b>
 <b><span class="fire1">1</span><span class="fire2">2</span><span class="fire3">3</span><span class="fire4">4</span> fire, engine display bands 1..24 / 25..49 / 50..74 / 75..100</b>
 <b><span class="packet">*</span> water packet</b>
 <b><span class="refill">W</span> refill</b>

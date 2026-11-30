@@ -1757,6 +1757,7 @@ class MainActivity : Activity() {
         val tierAccentDark = getColor(R.color.rf_tier_accent_dark)
         chip.text = if (pos >= 0) "${packArenas[pos].pack}: ${packArenas[pos].name} >"
         else "ARENA PACK 1 >"
+        chip.isSelected = pos >= 0
         chip.setTextColor(if (pos >= 0) C_BLACK else tierAccent)
         chip.background = panelBackground(if (pos >= 0) tierAccent else C_BLACK, tierAccentDark)
     }
@@ -1786,8 +1787,10 @@ class MainActivity : Activity() {
     /** Highlight the selected arena button and push the picked layout into the view. */
     private fun updateArenaBtns() {
         arenaButtons.forEachIndexed { i, b ->
-            b.setTextColor(if (i == arenaIdx) C_BLACK else C_BRIGHT)
-            b.background = panelBackground(if (i == arenaIdx) C_GREEN else C_BLACK, C_GREEN_DARK)
+            val selected = i == arenaIdx
+            b.isSelected = selected
+            b.setTextColor(if (selected) C_BLACK else C_BRIGHT)
+            b.background = panelBackground(if (selected) C_GREEN else C_BLACK, C_GREEN_DARK)
         }
         if (::arena.isInitialized) arena.arenaLayout = Arena.all()[arenaIdx]
         updatePackChip()

@@ -7,7 +7,6 @@ the W/F side-by-side comparison in
 `docs/mockups/fireline-mission-WF-compare.html`). W "Warm Industrial" was the
 runner-up; P "Phosphor Terminal" was rejected as too similar to Arena. The
 candidate token sets stay in this doc as reference.
-Nothing in this file is committed to `main`.
 This doc governs the visual layer only; all simulation facts are owned by
 `FIRELINE-DESIGN.md` and `fireline-engine/` sources.
 
@@ -15,7 +14,7 @@ Sources used: FIRELINE-DESIGN.md sections 1, 6.3, 7.5, 9, 11, 12;
 PLAN-RF8-MULTIAPP.md sections 8.4, 9; DESIGN.md section 3 (house style);
 `app/src/main/kotlin/robofight/android/ArenaView.kt` (render ratios and real
 hex values); `STORE-LISTINGS.md` section 4 (icon lineage);
-`fireline-engine/src/main/kotlin/robofight/fireline/Missions.kt` and
+`fireline-engine/src/commonMain/kotlin/robofight/fireline/Missions.kt` and
 `FirelineRules.kt` (real layouts and constants).
 
 ## 0. Ground facts this design builds on (verified, not invented)

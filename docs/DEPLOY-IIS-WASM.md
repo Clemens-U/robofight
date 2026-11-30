@@ -7,6 +7,28 @@ half of the W1 gate; the build side lives in `docs/WEB-W1-RECORD.md`.
 Deployment model: **static file copy only**. No server-side runtime, no Node, no build
 step on the server, and the landing page files are not touched.
 
+## Build the console package
+
+With Node.js and npm on PATH, provision Binaryen 123 and build the optimized
+bundle from the repository root in PowerShell 7.
+
+```powershell
+npm.cmd install --prefix build/fireline-release-tools --no-save --ignore-scripts --no-audit --no-fund binaryen@123.0.0
+$env:FIRELINE_WASM_OPT = (Resolve-Path build/fireline-release-tools/node_modules/.bin/wasm-opt.cmd).Path
+.\gradlew.bat :fireline-web:wasmJsNodeProductionLibraryDistribution :fireline-web:wasmJsNodeTest
+.\website\build-fireline-play.ps1
+```
+
+The resulting `build/fireline-play-deploy.zip` contains a `play/` directory.
+Copy that directory to the FIRELINE site root. Its IIS config sets the
+WebAssembly and JavaScript MIME types, allows WebAssembly compilation in the
+console's security policy, and caches fingerprinted assets for one year.
+The console HTML is revalidated on subsequent visits.
+
+After publishing, load `/play/` in a browser and confirm the default mission
+waits at tick 0. Select another mission, confirm the grid scrolls into view,
+then run the mission and open its share link in a second tab.
+
 ## 1. Mandatory: register the `.wasm` MIME type
 
 IIS refuses unknown static extensions (HTTP 404.3 "Unrecognized file extension"), so the

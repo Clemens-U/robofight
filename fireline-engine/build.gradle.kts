@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+
 // RF-8: FIRELINE world engine — pure Kotlin library (FIRELINE-DESIGN.md;
 // PLAN-RF8-MULTIAPP.md §8.1).
 //
@@ -14,7 +16,6 @@
 // rf8-core/build.gradle.kts). wasmJsMain holds the W1 hello-wasm spike only —
 // it is not engine behaviour and never reaches the Android targets.
 
-@OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }

@@ -178,7 +178,7 @@ class FirelineGridView(
             }
         }
 
-        val glyph = TextGrid.glyphAt(w, x, y)
+        val fireGlyph = TextGrid.fireGlyph(fire)
         when {
             isRover -> {
                 // Match Opcode Arena: the two-character marker is centered as
@@ -200,13 +200,13 @@ class FirelineGridView(
                 textSize = cell * 0.62f
                 typeface = displayFace
             }, cell, left, top, TextGrid.PACKET_GLYPH.toString())
-            glyph != null && fire > 0 -> {
-                val level = (TextGrid.fireGlyph(fire)!! - '1').coerceIn(0, 3)
+            fireGlyph != null -> {
+                val level = fireGlyph - '1'
                 drawGlyph(canvas, glyphPaint.apply {
                     color = firePaints[level]
                     textSize = cell * 0.62f
                     typeface = displayFace
-                }, cell, left, top, glyph.toString())
+                }, cell, left, top, fireGlyph.toString())
             }
             terrain == TERRAIN_EXIT -> drawGlyph(canvas, glyphPaint.apply {
                 color = theme.exit

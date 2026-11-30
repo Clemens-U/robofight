@@ -68,4 +68,18 @@ def relaxLockReport = { p ->
 gradle.projectsEvaluated { g ->
     g.rootProject.allprojects.each { disable(it) }
     relaxLockReport(g.rootProject)
+
+    // Allow the release build to use a locally provisioned Binaryen executable.
+    def wasmOpt = g.rootProject.providers.environmentVariable("FIRELINE_WASM_OPT").orNull
+    if (wasmOpt != null && !wasmOpt.isBlank()) {
+        def binaryenSpecs = g.rootProject.allprojects.collect { it.extensions.findByName("kotlinWasmBinaryenSpec") }
+            .findAll { it != null }
+        if (binaryenSpecs.isEmpty()) {
+            throw new GradleException("Could not find the Kotlin/Wasm Binaryen toolchain to configure FIRELINE_WASM_OPT")
+        }
+        binaryenSpecs.each { spec ->
+            spec.download.set(false)
+            spec.command.set(wasmOpt)
+        }
+    }
 }

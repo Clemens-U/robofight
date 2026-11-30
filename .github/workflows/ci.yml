@@ -1,4 +1,4 @@
-name: Android CI
+name: Android and FIRELINE Web CI
 
 on:
   push:
@@ -20,22 +20,40 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
 
       - name: Tests, debug APKs, and release bundles
         run: >-
           ./gradlew --no-daemon --stacktrace
           :engine:test
+          :rf8-core:jvmTest
+          :fireline-engine:jvmTest
           :app:testFreeDebugUnitTest
           :app:testProDebugUnitTest
+          :fireline-app:testDebugUnitTest
           :app:assembleFreeDebug
           :app:assembleProDebug
+          :fireline-app:assembleDebug
           :app:bundleFreeRelease
           :app:bundleProRelease
+          :fireline-app:bundleRelease
           :app:lintFreeRelease
           :app:lintProRelease
+          :fireline-app:lintRelease
+
+      - name: WebAssembly tests and console build
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :rf8-core:wasmJsNodeTest
+          :fireline-engine:wasmJsNodeTest
+          :fireline-web:wasmJsNodeTest
+          :fireline-web:wasmJsNodeDevelopmentLibraryDistribution
 
       - name: Upload verification artifacts
         uses: actions/upload-artifact@v4
@@ -45,5 +63,7 @@ jobs:
           path: |
             app/build/outputs/apk/free/debug/*.apk
             app/build/outputs/apk/pro/debug/*.apk
+            fireline-app/build/outputs/apk/debug/*.apk
             app/build/outputs/bundle/freeRelease/*.aab
             app/build/outputs/bundle/proRelease/*.aab
+            fireline-app/build/outputs/bundle/release/*.aab

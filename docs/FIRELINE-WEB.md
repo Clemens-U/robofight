@@ -898,6 +898,11 @@ Each of these appears exactly once on the page:
 
 There is no second run bar anywhere on the page; the status line is read-only.
 
+Opening a mission or loading firmware leaves the rover paused at tick 0.
+Opening a mission from its card, or loading or importing firmware from the library, scrolls to
+the console. `RUN` starts playback at the selected speed. `STEP` advances one tick and leaves
+the run paused. `RESET` restores tick 0 and pauses playback.
+
 ### 15.5 Breakpoints
 
 - `>900px`: pair side by side (this is the reference layout).
@@ -986,15 +991,10 @@ read as a lone `#` bar instead of the solid block the legend's wall swatch promi
 render-layer deviations inside the grid region; the engine, its glyphs and its terrain model are
 untouched.
 
-1. **Facing caret (painted, measured).** The caret keeps its markup (`WorldGrid.noseCaret`, the four
-   glyphs U+25B8 U+25BE U+25C2 U+25B4 from `grid_html()`'s `dir_caret` table) and gains a direction
-   class named from the engine's own letter, `nose-<e|s|w|n>` (`WorldGrid.noseDirectionClass`); the
-   shell anchors it on the cell edge the rover faces. Its size rides the measured cell token,
-   `font-size:clamp(7px, calc(var(--cell, 11px) * 0.6), 13px)` with `line-height:1`, replacing the
-   fixed `font-size:8px` that measured a 4x12px ink box beside the 13px bold `R`. Measured boxes:
-   13x13 inside a 27px cell, 13x13 inside 26px, 9x9 inside 15px, 7x7 inside 11px (0.8 measured 4px
-   past the top and bottom edges of a 15px cell). The caret stays a child of the rover cell, so the
-   grid keeps exactly 400 cell nodes (15.6).
+1. **Facing indicator.** The engine's heading selects an ASCII glyph (`>`, `v`, `<`, or `^`)
+   and the matching `nose-<e|s|w|n>` class. The shell positions the glyph on that edge and reserves
+   space beside the `R`. The font size is 34% of the measured cell size, clamped to 6–9px.
+   The caret stays a child of the rover cell, so the grid keeps exactly 400 cell nodes (15.6).
 2. **Thick wall cells (filled, not typeset).** `TERRAIN_WALL` renders `WorldGrid.WALL_BLOCK_GLYPH`
    (U+2588, the glyph the legend's `<span class="wall">` swatch already carries) inside the cell, and
    the block is **painted by the cell**: `.cell.wall{background:var(--wall)}` over its whole border
@@ -1009,17 +1009,14 @@ untouched.
 3. **Grid token list unchanged.** `WorldGrid.cellStyleAttr` still hands over exactly `--cell`,
    `--grid-h` and `--wall-stroke` (15.3, 15.8); this deviation adds no scale token, because a painted
    fill needs no number.
-4. **Legend wording (recorded, unchanged).** The legend item for facing shows the sample glyph
-   `nose-txt` U+25B8 from the mockups; the live caret shows the direction the rover actually has.
+4. **Legend.** The facing legend shows the east-facing ASCII sample, `R>`.
 5. **Gate:** `WorldGridTest` +4 (`facingCaretNamesItsDirectionOnTheElementAndFollowsATurn`,
    `noseDirectionClassMapsOnlyTheEngineDirectionLetters`,
    `wallCellsCarryTheBlockGlyphAndTheShellFillsThemWithoutASecondToken`,
    `wallBlockGlyphIsTheGlyphTheLegendSwatchPromises`: decoding the legend swatch's entity answers
    `WALL_BLOCK_GLYPH`, so a cell and its key cannot drift apart again). `docs/web/verify_layout_v1.py`
-   gains 11 checks (caret anchored rather than hinted, scaled off `--cell`, named in the markup; the
-   wall token filling the whole clipped cell box in the desktop and the narrow rule set; the glyph
-   hidden rather than typeset or scaled; the legend key equal to the drawn block; three tokens and no
-   fourth; the measured glyph metrics recorded in the render layer).
+   checks the facing glyph's placement, scaling and reserved space, plus the wall fill, hidden glyph,
+   legend key and grid tokens.
 
 ## 16. What would make this worth doing
 

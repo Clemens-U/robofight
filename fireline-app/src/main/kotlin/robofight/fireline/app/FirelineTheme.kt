@@ -67,7 +67,7 @@ class FirelineTheme(private val context: Context) {
         }
     }
 
-    fun color(id: Int): Int = context.resources.getColor(id)
+    fun color(id: Int): Int = context.resources.getColor(id, null)
 
     fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 

@@ -63,7 +63,9 @@ class WorldGridTest {
         // the glyph is the first text after that opening tag; every other cell keeps its bare glyph.
         val glyph: String
             get() = inner.removePrefix("<span>").substringBefore("<")
-        val nose: String get() = Regex("<i class=\"nose[^\"]*\">([^<])").find(inner)?.groupValues[1] ?: ""
+        val nose: String
+            get() = Regex("<i class=\"nose[^\"]*\">([^<]+)").find(inner)?.groupValues?.get(1)
+                ?.replace("&lt;", "<")?.replace("&gt;", ">") ?: ""
     }
 
     private val cellRegex = Regex("<span class=\"cell ([^\"]+)\"([^>]*)>(.*?)</span>", RegexOption.DOT_MATCHES_ALL)
@@ -362,7 +364,7 @@ class WorldGridTest {
         val turnedHtml = ConsoleRender.renderConsoleHtml(model, run)
         val turnedRover = cells(turnedHtml)[turned.roverY * GRID + turned.roverX]
         val turnedLetter = turned.roverFacing.lowercase()
-        assertTrue(Regex("<i class=\"nose nose-$turnedLetter\">[▸▾◂▴]").containsMatchIn(turnedRover.inner),
+        assertTrue(turnedRover.inner.contains("<i class=\"nose nose-$turnedLetter\">v</i>"),
             "after TURN R the named direction and the painted caret point the same way (facing " +
                 turned.roverFacing + "), inner: ${turnedRover.inner}")
     }
@@ -376,6 +378,7 @@ class WorldGridTest {
         assertEquals("nose-s", WorldGrid.noseDirectionClass(TextGrid.dirName(DIR_S)))
         assertEquals("", WorldGrid.noseDirectionClass(""))
         assertEquals("", WorldGrid.noseDirectionClass("Q"))
+        assertEquals(listOf(">", "v", "<", "^"), listOf("E", "S", "W", "N").map(WorldGrid::noseCaret))
     }
 
     /**
@@ -458,7 +461,7 @@ class WorldGridTest {
         val items = listOf(
             "<b><span class=\"wall\">&#x2588;</span> wall</b>",
             "<b><span class=\"edgebar\"></span> thin wall, blocks the way</b>",
-            "<b><span class=\"rover\">R</span><span class=\"nose-txt\">&#x25b8;</span> rover + facing</b>",
+            "<b><span class=\"rover\">R</span><span class=\"nose-txt\">&gt;</span> rover + facing</b>",
             "<b><span class=\"fire1\">1</span><span class=\"fire2\">2</span><span class=\"fire3\">3</span><span class=\"fire4\">4</span> fire, engine display bands 1..24 / 25..49 / 50..74 / 75..100</b>",
             "<b><span class=\"packet\">*</span> water packet</b>",
             "<b><span class=\"refill\">W</span> refill</b>",
@@ -625,10 +628,8 @@ class WorldGridTest {
         assertEquals(13, segs.size, "one wallseg per engine edge (mission 06)")
         assertEquals((0..12).map { "v 9,$it" }, segs.map { it.groupValues[2] }, "overlay keys equal the engine slots")
         val cell = WorldGrid.cellSizePx(320) // 14
-        // v 9,y sits ON the right border of (9,y): x = (9 + 1) * cell, and its top is the top
-        // border of row y (the ruler row is the extra row). Measured live at cell 14 in this
-        // gate: v 9,0 @ 140,14 ... v 9,12 @ 140,182.
-        assertEquals((9 + 1) * cell, segs.first().groupValues[3].toInt(), "vertical anchor is cellRightBorderPx(9), on the border, not in a cell")
+        // Two cell widths for the row labels, then ten to reach the right edge of column 9.
+        assertEquals(12 * cell, segs.first().groupValues[3].toInt(), "vertical anchor includes the row label column")
         assertEquals((0 + 1) * cell, segs.first().groupValues[4].toInt(), "vertical anchor is cellTopBorderPx(0) for the first segment")
         assertEquals((12 + 1) * cell, segs.last().groupValues[4].toInt(), "vertical anchor is cellTopBorderPx(12) for the last segment")
         assertEquals(400, cells(html).size, "the overlay adds no cell node: the 400-cell gate still holds with walls present")
@@ -656,31 +657,34 @@ class WorldGridTest {
     }
 
     /**
-     * E4 (15.8): the anchor arithmetic is the cell geometry, asserted against the cell nodes
-     * themselves and at both ends of the allowed cell range (the 11px narrow floor, the 34px
-     * desktop ceiling, plus a measured mid value). A vertical anchor must equal the inline left of
-     * the cell to its right and the inline left plus one cell of the cell to its left; a horizontal
-     * anchor must equal the inline top of the cell below it. This is what the browser measurement
-     * of `docs/EDGE-E4-RECORD.md` section 7 reads back in px: the 400 cells fill the grid's padding
-     * box, so a content column is `x * cell` and the ruler labels live in the padding margins.
+     * Both wall orientations use the row label column and the column label row
+     * when mapping engine coordinates to the grid.
      */
     @Test
     fun thinWallAnchorsLandOnTheBorderTheTwoCellsShare() {
         val run = model.openMission(6)
         val world = run.currentWorld
+        val corridorWorld = corridor().currentWorld
         for (cell in listOf(WorldGrid.NARROW_CELL_PX, 21, WorldGrid.CELL_MAX_PX)) {
             val segs = segMarkup(WorldGrid.wallSegmentsHtml(world, cell))
             assertEquals(13, segs.size, "mission 06 has thirteen edges at cell $cell")
             val first = segs.first()
             val last = segs.last()
             assertEquals("v 9,0", first.key)
-            assertEquals((9 + 1) * cell, first.left, "v 9,0 left is the right border of (9,0) = the left border of (10,0)")
+            assertEquals(12 * cell, first.left, "v 9,0 lies between columns 9 and 10 after the row labels")
             assertEquals((0 + 1) * cell, first.top, "v 9,0 top is the top border of row 0 (the ruler row is the extra row)")
             assertEquals("v 9,12", last.key)
-            assertEquals((9 + 1) * cell, last.left, "v 9,12 left is the right border of (9,12)")
+            assertEquals(12 * cell, last.left, "v 9,12 lies on the same border")
             assertEquals((12 + 1) * cell, last.top, "v 9,12 top is the top border of row 12")
             assertTrue(segs.all { it.kind == "v" }, "GO AROUND's wall run is all vertical")
             assertEquals(13, segs.map { it.key }.distinct().size, "thirteen distinct edge keys at cell $cell")
+            val corridorDivider = segMarkup(WorldGrid.wallSegmentsHtml(corridorWorld, cell))
+                .filter { it.kind == "h" && it.top == 4 * cell }
+            assertEquals(
+                (listOf(0, 1) + (3..19)).map { x -> Seg("h", "h $x,2", (2 + x) * cell, 4 * cell) },
+                corridorDivider,
+                "Corridor's wall spans columns 0–19 and leaves the gate at column 2",
+            )
             // The same numbers as cell boxes: cell (10,0) starts where the vertical bar is, cell
             // (9,12) ends on it. `--cell` is written inline by cellStyleAttr(worldColumnPx),
             // so a chosen cell edge is the column (cell * GRID_TRACK_CELLS + 2) that fits it.

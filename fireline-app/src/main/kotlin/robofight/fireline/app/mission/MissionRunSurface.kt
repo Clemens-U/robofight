@@ -439,24 +439,25 @@ class MissionRunSurface(
 
     private fun refresh() {
         val t = session.telemetry()
-        gridView.world = session.currentWorld
-        // Accessibility: the canvas grid carries a concise per-refresh state
-        // line so the run surface is usable with touch explored off (9.5 gate).
-        gridView.contentDescription = gridContentDescription(
-            missionId = mission.id,
-            finished = session.finished,
-            telemetry = t,
-            thinWalls = thinWallCount(),
-        )
-        tickLine.text = "TICK ${t.tick} / ${t.timeLimit}"
-        tickLine.contentDescription = tickLine.text
-        statusLine.text = statusText(
+        val statusLabel = statusText(
             status = session.status,
             failureReason = session.failureReason,
             guardReached = session.guardReached,
             running = running,
         )
-        statusLine.contentDescription = statusLine.text
+        gridView.world = session.currentWorld
+        // Accessibility: the canvas grid carries a concise per-refresh state
+        // line so the run surface is usable with touch explored off (9.5 gate).
+        gridView.contentDescription = gridContentDescription(
+            missionId = mission.id,
+            statusLabel = statusLabel,
+            telemetry = t,
+            thinWalls = thinWallCount(),
+        )
+        tickLine.text = "TICK ${t.tick} / ${t.timeLimit}"
+        tickLine.contentDescription = tickLine.text
+        statusLine.text = statusLabel
+        statusLine.contentDescription = statusLabel
         statusLine.setTextColor(
             if (session.status != null) theme.textBright else theme.textDim,
         )
@@ -581,8 +582,8 @@ class MissionRunSurface(
         // thin-wall entry, both assertable without an Activity.
 
         /**
-         * The MISSION GRID accessibility line, composed only from the session's
-         * `TelemetrySnapshot`: the rover is `roverX` / `roverY` / `roverFacing`,
+         * The MISSION GRID accessibility line uses the same state as the status band.
+         * The rover is `roverX` / `roverY` / `roverFacing` from the telemetry snapshot,
          * never the VM `x` / `y` registers (they only hold the rover coordinates
          * while a VM op runs, which is the defect commit 5edf5e3 found on
          * device), and the wall count is the number of segments
@@ -591,11 +592,11 @@ class MissionRunSurface(
          */
         fun gridContentDescription(
             missionId: Int,
-            finished: Boolean,
+            statusLabel: String,
             telemetry: TelemetrySnapshot,
             thinWalls: Int,
         ): String =
-            "MISSION GRID " + (if (finished) "finished" else "running") +
+            "MISSION GRID " + statusLabel.lowercase() +
                 " mission " + "%02d".format(missionId) +
                 " tick " + telemetry.tick + " of " + telemetry.timeLimit +
                 " rover at x " + telemetry.roverX + " y " + telemetry.roverY +

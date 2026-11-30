@@ -306,10 +306,11 @@ class ArenaView @JvmOverloads constructor(
             canvas.drawLine(0f, i * cellSize, w, i * cellSize, gridPaint)
         }
 
-        // Terrain from the selected layout, under the projectiles and bots:
+        // Terrain from the live fight, or the selected layout when previewing:
         //  - obstacle blocks: solid filled cells (DESIGN.md §3.1, glyph `█`)
         //  - edge walls: line segments on the border between two cells
-        val layout = arenaLayout
+        val world = controller?.world
+        val layout = world?.layout ?: arenaLayout
         if (layout != null) {
             for (py in 0 until GRID) {
                 for (px in 0 until GRID) {
@@ -339,7 +340,6 @@ class ArenaView @JvmOverloads constructor(
             }
         }
 
-        val world = controller?.world
         if (world == null) {
             if (previewSpawns.isNotEmpty()) {
                 // Static challenge preview: terrain (above) + A/B spawn

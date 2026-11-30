@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+
 // RF-8 core — pure Kotlin library (no Android, no UI, no filesystem, no
 // network, no game-content dependency; PLAN-RF8-MULTIAPP.md §7).
 //
@@ -17,7 +19,6 @@
 // Toolchain unchanged: Kotlin 2.2.10 via the version catalog, jvmTarget 11 pinned
 // on Kotlin so it agrees with AGP's Java 11 default (see robofight-android-build).
 
-@OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
