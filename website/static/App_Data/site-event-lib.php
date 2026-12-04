@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 function siteEventDefaultConfig(): array
 {
-    $product = siteEventCleanToken($payload['product'] ?? '', 64, 'opcode_arena');
-    if (!in_array($product, ['opcode_arena', 'opcode_fireline'], true)) {
-        $product = 'opcode_arena';
-    }
-
     return [
         'db' => [
             'host' => getenv('SITE_EVENT_DB_HOST') ?: (getenv('DOWNLOAD_COUNTER_DB_HOST') ?: '127.0.0.1'),
@@ -160,6 +155,7 @@ function siteEventNormalizePayload(array $payload): ?array
         'manual_clicked',
         'free_app_clicked',
         'circuit_clicked',
+        'fireline_app_clicked',
         'source_clicked',
         'external_link_clicked',
     ];
@@ -167,6 +163,11 @@ function siteEventNormalizePayload(array $payload): ?array
     $eventName = siteEventCleanToken($payload['event'] ?? '', 64, '');
     if (!in_array($eventName, $allowedEvents, true)) {
         return null;
+    }
+
+    $product = siteEventCleanToken($payload['product'] ?? '', 64, 'opcode_arena');
+    if (!in_array($product, ['opcode_arena', 'opcode_fireline'], true)) {
+        $product = 'opcode_arena';
     }
 
     $referrer = siteEventCleanToken($payload['referrer'] ?? '', 32, 'unknown');

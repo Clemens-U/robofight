@@ -29,8 +29,9 @@ both roots, applies domain-specific manifests, robots files, sitemaps and 404
 pages, and packages each deployment independently.
 
 The FIRELINE home page links to the browser console at `/play/`. For a new
-site, also build and deploy the separate console package. For an existing site,
-copy the landing-page build over the document root and keep its `play/` directory.
+site, also build and deploy the separate console package. The console loads
+`/site.js` and posts to `/site-event.htm` from the landing-page build. When only
+the landing page changes, keep the existing `play/` directory.
 See [FIRELINE console deployment](../docs/DEPLOY-IIS-WASM.md).
 
 ## IIS deployment
@@ -123,7 +124,9 @@ svn update C:\inetpub\wwwroot\web\opcode-fireline
 - The FIRELINE canonical URL is `https://opcode-fireline.appsystems.at/`.
 - A page view increments a row with `product = opcode_arena`; manual and Google
   Play clicks use their specific event names.
-- A FIRELINE page view increments a row with `product = opcode_fireline`.
+- FIRELINE home and console page views increment rows with
+  `product = opcode_fireline` and paths `/` and `/play/`. The FIRELINE Google
+  Play link increments `fireline_app_clicked`.
 - Each domain exposes the shared policy at its own `/privacy/` URL.
 - Normal visitors receive no cookies or local-storage identifier. To exclude a
   maintainer browser, visit once with `?opcode_arena_internal=1`; remove the

@@ -7,12 +7,12 @@
 <meta name="description" content="Program an RF-8 firefighting rover through six FIRELINE missions in your browser.">
 <meta name="theme-color" content="#16100e">
 <link rel="icon" href="/assets/fireline-helmet-rover.png" type="image/png">
+<script src="/site.js" defer></script>
 <!--
   W3 console harness (docs/WEB-W3-RECORD.md shell step, docs/FIRELINE-WEB.md 15 frozen layout).
   Self-contained: the CSS below is copied verbatim from the frozen golden master
-  docs/web/fl-web-5-playable-landing.html (15.1 canonical artifact). No external assets,
-  no webfonts, no npm, no framework - the only thing this page loads is the built
-  Kotlin/Wasm library at the bottom.
+  docs/web/fl-web-5-playable-landing.html (15.1 canonical artifact). The page loads
+  the same-origin site statistics script and the built Kotlin/Wasm library.
   Build it first:
     gradle --offline :fireline-web:wasmJsNodeDevelopmentLibraryDistribution
 -->
@@ -422,7 +422,7 @@ textarea.source.editor{width:100%;box-sizing:border-box;height:var(--pane-h,316p
 }
 </style>
 </head>
-<body>
+<body data-product="opcode_fireline">
 <div class="page">
 <div class="topline">OPCODE FIRELINE RESPONSE SYSTEM <span class="right">RF-8 / CONSOLE</span></div>
 <hr class="rule">
@@ -453,7 +453,7 @@ textarea.source.editor{width:100%;box-sizing:border-box;height:var(--pane-h,316p
      15.2b / docs/WEB-W3-RECORD.md 17): the release framing lives in the store listings and the
      golden master, not on the console page. -->
 <div class="status4"><div><b>ENGINE</b>SAME :rf8-core + :fireline-engine</div><div><b>DETERMINISM</b>STATE FINGERPRINT PER RUN</div><div><b>STORAGE</b>YOUR BROWSER ONLY</div><div><b>NETWORK</b>ONE PAGE LOAD, THEN LOCAL</div></div>
-<div class="privacy" id="web-privacy"><div><h2>PRIVATE BY DESIGN, ALSO IN THE BROWSER</h2><p class="small">THE SIMULATION RUNS IN YOUR BROWSER. THE CONSOLE REQUIRES NO ACCOUNT AND USES NO ADS OR ANALYTICS.</p><a class="command secondary" href="/privacy/">READ THE SITE PRIVACY POLICY</a></div><div><ul><li>THE FIRMWARE LIBRARY USES THIS BROWSER'S LOCAL STORAGE.</li><li>SHARE LINKS CARRY YOUR CODE IN THE URL FRAGMENT, WHICH STAYS IN THE BROWSER UNTIL YOU SHARE THE LINK.</li><li>EXPORT FIRMWARE AS UTF-8 .ASM FOR USE IN THE ANDROID APP.</li><li>USE DELETE LIBRARY OR CLEAR SITE DATA TO REMOVE STORED FIRMWARE.</li></ul></div></div>
+<div class="privacy" id="web-privacy"><div><h2>PRIVATE BY DESIGN, ALSO IN THE BROWSER</h2><p class="small">THE SIMULATION RUNS IN YOUR BROWSER. THE CONSOLE REQUIRES NO ACCOUNT AND SHOWS NO ADS. THE SITE COUNTS VISITS USING FIRST-PARTY, COOKIE-FREE STATISTICS.</p><a class="command secondary" href="/privacy/">READ THE SITE PRIVACY POLICY</a></div><div><ul><li>THE FIRMWARE LIBRARY USES THIS BROWSER'S LOCAL STORAGE.</li><li>SHARE LINKS CARRY YOUR CODE IN THE URL FRAGMENT, WHICH STAYS IN THE BROWSER UNTIL YOU SHARE THE LINK.</li><li>EXPORT FIRMWARE AS UTF-8 .ASM FOR USE IN THE ANDROID APP.</li><li>USE DELETE LIBRARY OR CLEAR SITE DATA TO REMOVE STORED FIRMWARE.</li></ul></div></div>
 
 <!-- The grid's cell size arrives as an INLINE style written by the render layer on the PAIR
      element: WorldGrid.cellStyleAttr(worldColumnPx), fed by Main.kt's measurement of the laid-out

@@ -108,6 +108,10 @@
           sendSiteEvent("free_app_clicked");
           return;
         }
+        if (appId === "robofight.fireline") {
+          sendSiteEvent("fireline_app_clicked");
+          return;
+        }
       }
 
       if (host === "github.com" && /^\/Clemens-U\/robofight\/blob\/main\/MANUAL\.md\/?$/i.test(url.pathname)) {
