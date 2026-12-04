@@ -119,44 +119,28 @@ Five arenas free. A new arena every fight — in The Circuit.
 - **Package:** `robofight.fireline`
 - **App name:** `Opcode FIRELINE` (15 characters)
 - **First version:** versionCode 3, versionName `0.1`
+- **Previous version:** versionCode 4, versionName `0.2`
+- **Release candidate:** versionCode 5, versionName `1.0`
 - **Category:** Game (Puzzle)
 - **Price:** Free; no ads, subscriptions, in-app purchases or accounts
 
-### Short description (62 / 80 characters)
+### Short description (77 / 80 characters)
 
-> Program a fire-response rover. Suppress, navigate, and rescue.
+> Program a firefighting rover in assembly. Put out fires and rescue civilians.
 
 ### Full description
 
 ```text
-The same little computer. A different job.
+Write a program, run it, and watch your rover fight a fire. In Opcode FIRELINE, your RF-8 assembly code reads sensors, aims the nozzle, and decides when to move, refill, and rescue.
 
-Write RF-8 assembly for an autonomous firefighting rover, then send your
-firmware into a deterministic emergency. Your code aims the nozzle, manages
-heat and water, finds a route, rescues civilians, and gets the rover to safety.
+START WITH WORKING CODE
+Run the included NOZZLE-CHECK program to put out your first fire. Then edit it and step through one instruction at a time to see how each change affects the rover.
 
-Six missions build one complete programming challenge. Missions 01 to 03 are
-free. A mission opens the next one only when your firmware finishes the mission
-before it with a SUCCESS.
+SOLVE SIX FIREFIGHTING PUZZLES
+Navigate narrow corridors, rescue civilians, and keep wind-driven fire from spreading. Manage the rover's heat and water as your routes get tougher. Three missions are available from the start. Complete the third to unlock the fourth, then unlock the final two in order.
 
-- 01 NOZZLE CHECK: one fire straight ahead. Read DIST and ANGLE, shoot, watch HEAT.
-- 02 CORRIDOR: the wall ahead is not negotiable. Turn, walk, shoot what burns, reach the exit.
-- 03 FIRST RESPONSE: two civilians and small fires elsewhere. Contact rescues itself, so use CIV_COUNT and the exit sensors.
-- 04 DOWNWIND: wind pushes fire into the fuel. Check WIND_DIR and WIND_FORCE, hold the refill station, drown the burning pair.
-- 05 HOT ZONE: a burning corridor, a refill pocket, a civilian and an asset. Cross it shielded and keep the asset intact.
-- 06 GO AROUND: a thin wall stops MOVE, water and fire. Walk around its lower end, drown the cell from the far side, then reach the exit.
-
-Build and debug your solution with:
-
-- A source editor and RF-8 assembler
-- RUN and single-step execution
-- Live registers, sensors, water, heat, and mission telemetry
-- A timestamped event log that explains every rescue, refill, hit, and failure
-- Deterministic missions: the same firmware produces the same run
-- Local firmware files with import and export
-
-This is a programming game, not an action game: there are no driving controls
-while a mission runs. The rover does exactly what your firmware tells it.
+DEBUG AND IMPROVE
+Watch live registers, sensors, heat, and water. Read the event log to see when your rover sprayed, refilled, or rescued someone. The same code produces the same run, so you can test changes and track personal bests. Save, import, and export your assembly files.
 
 Works offline. No ads. No accounts. No analytics. No tracking.
 ```
@@ -167,9 +151,7 @@ Works offline. No ads. No accounts. No analytics. No tracking.
 - **Support email:** `office@appsystems.at`
 - **Data safety:** use `assets/store/release/fireline/data-safety-en-US.md`
 - **Artwork concepts:** `assets/store/fireline/concepts/`
-- **Screenshots:** `assets/store/release/fireline/screenshots/` (mission picker
-  with 01 to 03 open and 04 to 06 locked, the RF-8 editor, and the mission 06
-  GO AROUND run with its thin edge wall)
+- **Phone screenshots and alt text:** `assets/store/release/fireline/phone-listing-en-US/` (upload in filename order)
 
 FIRELINE is a sibling game in the RF-8 family, not an Opcode Arena expansion.
 Its listing must not imply that Arena challenge codes or missions move between

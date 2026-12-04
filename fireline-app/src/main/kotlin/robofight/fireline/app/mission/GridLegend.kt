@@ -3,9 +3,8 @@ package robofight.fireline.app.mission
 /**
  * The grid legend of the MISSION run surface (DESIGN-FIRELINE.md 5.2), kept as
  * plain constants so the wording the app shows is assertable without an
- * Activity. MissionRunSurface renders [GLYPHS] as one dim line and
- * [thinWallEntryRow] as the thin-wall entry (PLAN-EDGE-WALLS.md step E3,
- * DESIGN-FIRELINE.md amendment A-6).
+ * Activity. MissionRunSurface renders [GLYPHS] beneath the board and draws
+ * a swatch for the thin-wall entry (DESIGN-FIRELINE.md amendment A-6).
  *
  * The thin wall has no glyph on purpose: `TextGrid.glyphAt` stays the single
  * glyph authority (PLAN-EDGE-WALLS.md 3), so the legend shows the wall the way
@@ -13,7 +12,6 @@ package robofight.fireline.app.mission
  */
 object GridLegend {
 
-    /** Glyph legend line, unchanged since milestone 5. */
     const val GLYPHS: String =
         "1-4 FIRE   R ROVER   * PACKET   C CIV   E EXIT   W REFILL   F FUEL   P ASSET   # WALL   . FLOOR"
 

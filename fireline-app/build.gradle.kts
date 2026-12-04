@@ -19,8 +19,8 @@ android {
         applicationId = "robofight.fireline"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.1"
+        versionCode = 5
+        versionName = "1.0"
     }
 
     // Use the same local upload key as the Arena apps. The key and password

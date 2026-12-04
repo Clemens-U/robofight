@@ -1,0 +1,11 @@
+01-firefighting-rover.png
+The rover fights its first fire. The current instruction, live telemetry, and latest event appear below the grid.
+
+02-starter-program.png
+The included RF-8 program reads the fire level, sprays water, and repeats until the fire is out.
+
+03-mission-results.png
+Nozzle Check completed in 19 ticks. The result shows water used, shots fired, and the final events.
+
+04-firefighting-puzzles.png
+The mission list starts with Nozzle Check, Corridor, and First Response, followed by Downwind.

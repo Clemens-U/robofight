@@ -4,10 +4,16 @@ import android.app.Activity
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextUtils
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -22,9 +28,8 @@ import robofight.fireline.session.TelemetrySnapshot
 
 /**
  * MISSION run surface (milestone 5; DESIGN-FIRELINE.md 5.2, PLAN 9.2/9.5):
- * mission header card, live grid panel with glyph legend, the two-column
- * instrument row (RF-8 registers + current instruction with 2 context lines |
- * telemetry ports), the newest-first event panel (tap opens the full log as a
+ * mission header card, live grid with glyph legend, pinned firmware and
+ * telemetry, the latest event (tap opens the full log as a
  * scrollable overlay, no separate tab), and the pinned RUN / STEP / RESET bar
  * at 48dp equal thirds (bar 52dp so each button keeps >= 48dp after the bar's
  * top padding - the milestone 7 accessibility measurement).
@@ -46,6 +51,7 @@ class MissionRunSurface(
     private val onMissionList: () -> Unit,
 ) {
     private val mission = session.mission
+    private val sourceLines = session.firmwareSource.lines()
 
     private val handler = Handler(Looper.getMainLooper())
     private var running = false
@@ -57,23 +63,28 @@ class MissionRunSurface(
 
     private val tickLine = text(14, theme.text, face = theme.workFace)
     private val statusLine = text(14, theme.textDim, face = theme.workFace)
-    private val vmRegisters = text(11, theme.text, "", theme.workFace)
-    private val vmFlags = text(11, theme.textDim, "", theme.workFace)
-    private val vmLastOp = text(11, theme.text, "", theme.workFace)
-    private val vmInstruction = text(11, theme.textBright, "", theme.workFace)
-    private val contextLabels = List(CONTEXT_SLOTS) { text(11, theme.textDim, "", theme.workFace) }
+    private val vmFooter = text(9, theme.text, face = theme.workFace)
+    private val monitorHeading = text(11, theme.textBright, face = theme.workFace)
+    private val monitorSource = text(11, theme.textDim, face = theme.workFace).apply {
+        setHorizontallyScrolling(true)
+        addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) renderMonitorSource(session.telemetry())
+        }
+    }
     private val telemetryLabels = LinkedHashMap<String, TextView>()
-    private val eventLabels = List(EVENT_SLOTS) { text(12, theme.text, "", theme.workFace) }
+    private val eventPreview = text(12, theme.text, face = theme.workFace).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
     private val logColumn = column(matchParent, wrapContent)
     private val logOverlay = ScrollView(activity)
 
-    /** Rolling newest-first event tail; see `tailCurrentTick`. */
-    private val recentEvents = ArrayDeque<String>()
+    private var latestEvent: String? = null
 
     val root: View
 
     init {
-        val container = android.widget.FrameLayout(activity)
+        val container = FrameLayout(activity)
         val main = column(matchParent, matchParent)
         container.addView(main)
 
@@ -135,37 +146,12 @@ class MissionRunSurface(
         runStatus.addView(tickLine, LinearLayout.LayoutParams(0, wrapContent, 1f))
         runStatus.addView(statusLine)
 
-        val scroller = ScrollView(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(matchParent, 0, 2f)
-        }
-        val content = column(matchParent, wrapContent)
-        // Mission identity and goals remain pinned above the scrolling instruments.
-
-        val gridPanel = column(matchParent, wrapContent).apply {
-            background = theme.panelDrawable()
-            setPadding(theme.dp(4), theme.dp(4), theme.dp(4), theme.dp(4))
-            layoutParams = LinearLayout.LayoutParams(matchParent, 0, 3f).apply {
-                topMargin = theme.chromeBlockGapPx()
-            }
-        }
-        // The complete square grid is pinned, outside the instrument scroller.
-        // Its cell size adapts to the available height as well as width.
-        val gridFrame = android.widget.FrameLayout(activity)
-        gridFrame.addView(gridView, android.widget.FrameLayout.LayoutParams(
-            matchParent, matchParent, Gravity.CENTER,
-        ))
-        gridPanel.addView(gridFrame, LinearLayout.LayoutParams(matchParent, 0, 1f))
-        gridPanel.addView(text(LEGEND_SP, theme.textDim, GridLegend.GLYPHS, theme.workFace))
-        // Thin-wall entry (amendment A-6): shown on every mission so the reader
-        // learns the concept once per container (PLAN-EDGE-WALLS.md 5), the same
-        // wording the web legend gets in step E4.
-        gridPanel.addView(thinWallLegendRow())
-        main.addView(gridPanel)
-
-        content.addView(instrumentRow())
-        scroller.addView(content)
-        main.addView(scroller)
-        // Reserve the rolling event tail independently of instrument scrolling.
+        main.addView(gridPanel(), LinearLayout.LayoutParams(matchParent, 0, 1f).apply {
+            topMargin = theme.chromeBlockGapPx()
+        })
+        main.addView(instrumentRow(), LinearLayout.LayoutParams(matchParent, wrapContent).apply {
+            topMargin = theme.chromeBlockGapPx()
+        })
         main.addView(eventPanel())
 
         main.addView(controlBar())
@@ -176,6 +162,47 @@ class MissionRunSurface(
 
         root = container
         refresh()
+    }
+
+    private fun gridPanel(): View = column(matchParent, wrapContent).apply {
+        background = theme.panelDrawable()
+        val padding = theme.dp(4)
+        setPadding(padding, padding, padding, padding)
+        addView(FrameLayout(activity).apply {
+            addView(gridView, FrameLayout.LayoutParams(matchParent, matchParent, Gravity.CENTER))
+        }, LinearLayout.LayoutParams(matchParent, 0, 1f))
+        addView(text(LEGEND_SP, theme.text, face = theme.workFace).apply {
+            text = coloredGlyphLegend()
+        })
+        addView(thinWallLegendRow())
+    }
+
+    private fun coloredGlyphLegend(): CharSequence {
+        val colors = mapOf(
+            '1' to theme.fire1,
+            '4' to theme.fire4,
+            'R' to theme.rover,
+            '*' to theme.water,
+            'C' to theme.civilian,
+            'E' to theme.exit,
+            'W' to theme.refill,
+            'F' to theme.fuel,
+            'P' to theme.asset,
+            '#' to theme.wall,
+            '.' to theme.empty,
+        )
+        val legend = SpannableStringBuilder()
+        for (entry in GridLegend.GLYPHS.split("   ")) {
+            if (legend.isNotEmpty()) legend.append("   ")
+            val start = legend.length
+            // Keep each symbol with its label when the legend wraps.
+            legend.append(entry.replace(' ', '\u00a0'))
+            for ((offset, glyph) in entry.substringBefore(' ').withIndex()) {
+                val color = colors[glyph] ?: continue
+                legend.setSpan(ForegroundColorSpan(color), start + offset, start + offset + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        return legend
     }
 
     /** Stops the RUN timer; MainActivity calls it whenever the surface leaves. */
@@ -219,17 +246,12 @@ class MissionRunSurface(
     }
 
     /**
-     * Append the events of the tick that just ran to the rolling tail (newest
-     * first). Released-line rule: a quiet tick keeps the previous events on the
-     * panel. The engine session exposes only the current tick's events, so this
-     * window is the view's own presentation state, fed once per advanced tick.
+     * Keep the latest event visible across quiet ticks. The session owns the
+     * complete history shown in the full log.
      */
     private fun tailCurrentTick() {
         val w = session.currentWorld
-        for (event in w.lastEvents) {
-            recentEvents.addFirst("%03d %s".format(w.tick, event))
-            while (recentEvents.size > EVENT_SLOTS) recentEvents.removeLast()
-        }
+        w.lastEvents.lastOrNull()?.let { latestEvent = "%03d %s".format(w.tick, it) }
     }
 
     private fun controlBar(): View {
@@ -257,7 +279,7 @@ class MissionRunSurface(
         bar.addView(controlButton("RESET", theme.secondaryFill, theme.secondaryText) {
             stopRun()
             session.reset()
-            recentEvents.clear()
+            latestEvent = null
             refresh()
         })
         return bar
@@ -278,45 +300,36 @@ class MissionRunSurface(
      * One framed panel around both instrument columns (milestone 9): a single
      * `panelDrawable` border encloses the RF-8 column and the TELEMETRY column,
      * separated by a 1dp vertical rule in the border token color. The row is a
-     * horizontal LinearLayout, so the panel stretches to the taller column and
-     * the MATCH_PARENT-height children share the same panel top/bottom; both
-     * column bodies are top-weighted, so the RF-8 / TELEMETRY headings sit on
-     * the same baseline. The columns carry no frames of their own (the old
+     * horizontal LinearLayout, so the panel stretches to the taller column.
+     * Both columns start at the top so their headings share a baseline.
+     * The columns carry no frames of their own (the old
      * double-border look came from each column having its own panelDrawable).
      */
     private fun instrumentRow(): View {
-        val panel = column(matchParent, wrapContent).apply {
-            background = theme.panelDrawable()
-            layoutParams = LinearLayout.LayoutParams(matchParent, wrapContent).apply {
-                topMargin = theme.chromeBlockGapPx()
-            }
-        }
-        val row = row(matchParent, wrapContent)
-        panel.addView(row)
+        val panel = row(matchParent, wrapContent).apply { background = theme.panelDrawable() }
 
-        val vm = column(0, matchParent).apply {
-            setPadding(theme.dp(8), theme.dp(8), theme.dp(7), theme.dp(8))
-            layoutParams = LinearLayout.LayoutParams(0, matchParent, 1f)
+        val vm = column(matchParent, matchParent).apply {
+            setPadding(theme.dp(8), theme.dp(5), theme.dp(7), theme.dp(5))
         }
-        vm.addView(text(12, theme.textBright, "RF-8  /  tap to inspect", theme.workFace))
-        vm.addView(vmRegisters)
-        vm.addView(vmFlags)
-        vm.addView(vmLastOp)
-        vm.addView(vmInstruction)
-        contextLabels.forEach { vm.addView(it) }
+        val heading = row(matchParent, wrapContent)
+        heading.addView(monitorHeading, LinearLayout.LayoutParams(0, wrapContent, 1f))
+        heading.addView(text(10, theme.exit, "INSPECT", theme.workFace))
+        vm.addView(heading)
+        vm.addView(monitorSource, LinearLayout.LayoutParams(matchParent, 0, 1f))
+        vm.addView(vmFooter, LinearLayout.LayoutParams(matchParent, wrapContent))
 
         val separator = View(activity).apply {
             setBackgroundColor(theme.border)
             layoutParams = LinearLayout.LayoutParams(theme.dp(1), matchParent)
         }
 
-        val tele = column(0, matchParent).apply {
-            setPadding(theme.dp(7), theme.dp(8), theme.dp(8), theme.dp(8))
-            layoutParams = LinearLayout.LayoutParams(0, matchParent, 1f)
+        val tele = column(0, wrapContent).apply {
+            setPadding(theme.dp(7), theme.dp(5), theme.dp(8), theme.dp(5))
+            layoutParams = LinearLayout.LayoutParams(0, wrapContent, 1f)
         }
-        tele.addView(text(12, theme.textBright, "TELEMETRY", theme.workFace))
+        tele.addView(text(11, theme.textBright, "TELEMETRY", theme.workFace))
         for (name in TELEMETRY_ORDER) {
-            val label = text(11, theme.text, "$name --", theme.workFace)
+            val label = text(10, theme.text, "$name --", theme.workFace)
             telemetryLabels[name] = label
             tele.addView(label)
         }
@@ -326,9 +339,13 @@ class MissionRunSurface(
         }
         tele.addView(heatBar)
 
-        row.addView(vm)
-        row.addView(separator)
-        row.addView(tele)
+        // Telemetry sets the panel height. The firmware viewport shares that
+        // height and uses the space between its heading and footer.
+        panel.addView(FrameLayout(activity).apply {
+            addView(vm, FrameLayout.LayoutParams(matchParent, matchParent))
+        }, LinearLayout.LayoutParams(0, matchParent, 1.65f))
+        panel.addView(separator)
+        panel.addView(tele)
         val inspect = { showInstrumentDetails() }
         panel.setOnClickListener { inspect() }
         vm.setOnClickListener { inspect() }
@@ -339,12 +356,16 @@ class MissionRunSurface(
     /** A readable paused snapshot; closing never silently resumes execution. */
     private fun showInstrumentDetails() {
         stopRun()
-        refresh()
+        val telemetry = session.telemetry()
         val body = column(matchParent, wrapContent).apply {
             setPadding(theme.dp(12), theme.dp(8), theme.dp(12), theme.dp(8))
         }
-        val lines = listOf("RF-8", vmRegisters.text, vmFlags.text, vmLastOp.text, vmInstruction.text) +
-            contextLabels.map { it.text } + listOf("", "TELEMETRY") + telemetryLabels.values.map { it.text }
+        val lines = listOf("RF-8", vmFooter.text, telemetry.instructionText) +
+            telemetry.contextLines.map { (line, source) ->
+                val marker = if (line == telemetry.instructionLine) ">" else " "
+                "%s %04d  %s".format(marker, line, source)
+            } + listOf("", "TELEMETRY") + telemetryLabels.values.map { it.text } +
+            "HEAT OVERLOAD > ${MissionSession.HEAT_THRESHOLD}"
         lines.forEach { line ->
             body.addView(text(14, theme.text, line.toString(), theme.workFace).apply {
                 layoutParams = LinearLayout.LayoutParams(matchParent, wrapContent)
@@ -360,29 +381,17 @@ class MissionRunSurface(
     private fun eventPanel(): View {
         val panel = column(matchParent, wrapContent).apply {
             background = theme.panelDrawable()
-            setPadding(theme.dp(8), theme.dp(8), theme.dp(8), theme.dp(8))
+            setPadding(theme.dp(8), theme.dp(4), theme.dp(8), theme.dp(4))
+            minimumHeight = theme.dp(48)
+            gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(matchParent, wrapContent).apply {
                 topMargin = theme.chromeBlockGapPx()
             }
-            contentDescription = "EVENTS  //  tap for full log"
+            isFocusable = true
+            setOnClickListener { showLogOverlay() }
         }
         panel.addView(text(12, theme.textBright, "EVENTS  /  tap for full log", theme.workFace))
-        // Event rows are separate TextViews: give each one its own gap so the
-        // log tail stops reading as one dense block (milestone 8).
-        eventLabels.forEach { label ->
-            // Always reserve four readable rows, even before the first event.
-            // Long messages are available without truncation in the full log.
-            label.minLines = 1
-            label.maxLines = 1
-            label.ellipsize = android.text.TextUtils.TruncateAt.END
-            label.layoutParams = LinearLayout.LayoutParams(matchParent, wrapContent).apply {
-                topMargin = theme.dp(4)
-            }
-            panel.addView(label)
-        }
-        val open = { showLogOverlay() }
-        panel.setOnClickListener { open() }
-        eventLabels.forEach { it.setOnClickListener { open() } }
+        panel.addView(eventPreview, LinearLayout.LayoutParams(matchParent, wrapContent))
         return panel
     }
 
@@ -462,24 +471,20 @@ class MissionRunSurface(
             if (session.status != null) theme.textBright else theme.textDim,
         )
 
-        vmRegisters.text = "A ${t.a}   X ${t.x}   Y ${t.y}   SP ${t.spHex}   PC ${t.pcHex}"
-        vmFlags.text = "FLAGS  ${flag(t.flagC, "C")}  ${flag(t.flagZ, "Z")}  ${flag(t.flagN, "N")}  ${flag(t.flagV, "V")}"
-        vmLastOp.text = "last: ${t.lastOp}"
-        vmInstruction.text = (if (t.executing) "exec: " else "next: ") +
-            t.instructionText + (if (t.instructionLine > 0) "   @line ${t.instructionLine}" else "")
-        for (i in contextLabels.indices) {
-            val entry = t.contextLines.getOrNull(i)
-            contextLabels[i].text = entry?.let { (line, source) ->
-                (if (line == t.instructionLine) ">" else " ") + "%04d  $source".format(line)
-            } ?: ""
+        val flags = listOf(flag(t.flagC, "C"), flag(t.flagZ, "Z"), flag(t.flagN, "N"), flag(t.flagV, "V"))
+        vmFooter.text = "A ${t.a}  X ${t.x}  Y ${t.y}\nSP ${t.spHex}  PC ${t.pcHex}  FLAGS ${flags.joinToString(" ")}"
+        monitorHeading.text = when {
+            t.instructionLine <= 0 -> "RF-8"
+            t.executing -> "RF-8 / EXECUTING"
+            else -> "RF-8 / NEXT"
         }
-
+        renderMonitorSource(t)
         telemetryLabels.getValue("FIRE_DIST").text = "FIRE_DIST  ${t.fireDist}"
         telemetryLabels.getValue("FIRE_LEVEL").text = "FIRE_LEVEL  ${t.fireLevel}"
         telemetryLabels.getValue("CIV_COUNT").text = "CIV_COUNT  ${t.civCount}"
         telemetryLabels.getValue("WATER").text = "WATER  ${t.water} / ${MissionSession.WATER_LIMIT}"
         telemetryLabels.getValue("HP").text = "HP  ${t.hp} / ${MissionSession.HP_LIMIT}"
-        telemetryLabels.getValue("HEAT").text = "HEAT  ${t.heat} / ${MissionSession.HEAT_LIMIT}  //  OVERLOAD > ${MissionSession.HEAT_THRESHOLD}"
+        telemetryLabels.getValue("HEAT").text = "HEAT  ${t.heat} / ${MissionSession.HEAT_LIMIT}"
         telemetryLabels.getValue("SHIELD").text = "SHIELD  ${t.shieldTicks}"
         telemetryLabels.getValue("WIND").text = "WIND  ${t.windLabel}"
         telemetryLabels.getValue("MISSION").text = "MISSION  ${t.missionBitsHex}"
@@ -487,11 +492,29 @@ class MissionRunSurface(
         heatBar.max = MissionSession.HEAT_LIMIT
         heatBar.threshold = MissionSession.HEAT_THRESHOLD
 
-        for (i in eventLabels.indices) {
-            val line = recentEvents.elementAtOrNull(i)
-            eventLabels[i].text = line ?: ""
-            eventLabels[i].setTextColor(if (i == 0 && recentEvents.isNotEmpty()) theme.textBright else theme.text)
+        eventPreview.text = latestEvent ?: "No events yet"
+    }
+
+    private fun renderMonitorSource(t: TelemetrySnapshot) {
+        if (t.instructionLine <= 0) {
+            monitorSource.text = t.instructionText
+            return
         }
+        val visibleLines = (monitorSource.height / monitorSource.lineHeight.coerceAtLeast(1)).coerceAtLeast(1)
+        val active = t.instructionLine - 1
+        val start = (active - visibleLines / 3).coerceIn(0, (sourceLines.size - visibleLines).coerceAtLeast(0))
+        val text = SpannableStringBuilder()
+        for (index in start until minOf(start + visibleLines, sourceLines.size)) {
+            if (text.isNotEmpty()) text.append('\n')
+            val lineStart = text.length
+            val selected = index == active
+            text.append("%s %04d  %s".format(if (selected) ">" else " ", index + 1, sourceLines[index]))
+            if (selected) {
+                text.setSpan(ForegroundColorSpan(theme.textBright), lineStart, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                text.setSpan(BackgroundColorSpan(theme.panel2), lineStart, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        monitorSource.text = text
     }
 
     private fun flag(on: Boolean, name: String): String = if (on) "$name!" else name.lowercase()
@@ -528,8 +551,8 @@ class MissionRunSurface(
                 theme.dp(GridLegend.THIN_WALL_SWATCH_HEIGHT_DP),
             )
         })
-        row.addView(text(LEGEND_SP, theme.textDim, GridLegend.THIN_WALL_ENTRY, theme.workFace).apply {
-            setPadding(theme.dp(6), 0, 0, 0)
+        row.addView(text(LEGEND_SP, theme.text, GridLegend.THIN_WALL_ENTRY, theme.workFace).apply {
+            setPadding(theme.dp(4), 0, 0, 0)
         })
         return row
     }
@@ -575,8 +598,6 @@ class MissionRunSurface(
     companion object {
         private const val CONTROL_BAR_DP = 52
         private const val HEAT_BAR_DP = 10
-        private const val EVENT_SLOTS = 4
-        private const val CONTEXT_SLOTS = 5
         private const val LEGEND_SP = 10
         // Legend wording lives in GridLegend (step E3): the glyph line plus the
         // thin-wall entry, both assertable without an Activity.

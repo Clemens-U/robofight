@@ -1,0 +1,3 @@
+The mission grid is larger, with a color-matched legend below it. The EVENTS panel shows the latest event. Tap it to open the full log.
+
+The firmware monitor shows more source lines and highlights the current instruction as you step or run. Registers and flags stay at the bottom, with live telemetry beside the firmware.
