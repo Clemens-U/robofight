@@ -137,7 +137,7 @@ h4{margin:0 0 .4rem;color:var(--dim);font-size:11px;letter-spacing:.14em;font-we
 .cell.packet{color:var(--cyan)}
 .cell.fire1{color:var(--f1)}.cell.fire2{color:var(--f2)}.cell.fire3{color:var(--f3)}.cell.fire4{color:var(--f4)}
 .cell.empty{color:var(--empty)}
-/* E4 (15.8, docs/EDGE-E4-RECORD.md; PLAN-EDGE-WALLS.md section 5): the thin edge wall overlay. A
+/* E4 (15.8, docs/archive/EDGE-E4-RECORD.md; PLAN-EDGE-WALLS.md section 5): the thin edge wall overlay. A
    wall is a line ON a cell border, never a cell, so it is an absolutely positioned child of the
    grid (`.grid` carries `position:relative`) and the grid keeps exactly 400 cell nodes. The inline
    `left` / `top` that `WorldGrid.wallSegmentsHtml` writes are raw px anchors ON the border, counted
@@ -410,7 +410,7 @@ textarea.source.editor{width:100%;box-sizing:border-box;height:var(--pane-h,316p
   /* 15.8: the same rule for the edge wall stroke: 2px is a desktop measure, a touch screen gets
      the 4px floor back. A rule may not read the custom property it declares on the same element:
      `.wallseg{--wall-stroke:max(4px,var(--wall-stroke))}` references itself and is invalid at
-     computed-value time, so that bump silently did nothing (measured, EDGE-E4-RECORD
+     computed-value time, so that bump silently did nothing (measured, docs/archive/EDGE-E4-RECORD.md
      deviation 2). The bump therefore arrives on the pair as a second token that `.wallseg`
      prefers, with the pair's inline token as the fallback: on touch every painted bar is the
      4px floor (the desktop recipe already caps at 4px, so no cell loses width), on a fine

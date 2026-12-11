@@ -3,7 +3,7 @@
 > Status: **approved direction; implementation specification for MVP**
 > Target: separate offline Android app plus pure-Kotlin headless engine
 > Shared platform: `RF8-PLATFORM-SPEC.md`
-> Repository migration: `PLAN-RF8-MULTIAPP.md`
+> Repository migration: `docs/archive/PLAN-RF8-MULTIAPP.md`
 
 RF-8: FIRELINE is a programming game about an autonomous emergency-response
 rover. The player writes RF-8 firmware, sends the rover into a deterministic
@@ -788,8 +788,8 @@ segment look is a separate visual step (`PLAN-EDGE-WALLS.md` §7 steps E3 and E4
 `DESIGN-FIRELINE.md` §4 owns the glyph language and is not changed by this
 content step).
 
-Amended 2026-11-25 by steps E3 and E4 (`docs/EDGE-E3-RECORD.md`,
-`docs/EDGE-E4-RECORD.md`): the segment look now ships on both surfaces as
+Amended 2026-11-25 by steps E3 and E4 (`docs/archive/EDGE-E3-RECORD.md`,
+`docs/archive/EDGE-E4-RECORD.md`): the segment look now ships on both surfaces as
 amendment A-6 (`DESIGN-FIRELINE.md` §9). A thin wall is painted as a short thick
 line ON a cell border, in the existing wall token, never as a glyph and never as
 a cell class. Android strokes it over the grid lattice (`FirelineGridView` with

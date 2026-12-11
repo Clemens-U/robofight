@@ -2,7 +2,7 @@ package robofight.isa
 
 /**
  * RF-8 official port catalog (RF8-PLATFORM-SPEC.md §4.3, §5;
- * PLAN-RF8-MULTIAPP.md §6 Phase 2).
+ * docs/archive/PLAN-RF8-MULTIAPP.md §6 Phase 2).
  *
  * The single, data-driven source of truth for named ports across all RF-8
  * products (Opcode Arena, The Circuit, FIRELINE). Rules the catalog encodes:

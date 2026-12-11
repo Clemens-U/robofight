@@ -20,7 +20,7 @@ modules.
 
 ## 2. Read first (grounding, in this order)
 
-1. `PLAN-RF8-MULTIAPP.md` §9 (Phase 5 scope: FILES / MISSION / RESULT screens,
+1. `docs/archive/PLAN-RF8-MULTIAPP.md` §9 (Phase 5 scope: FILES / MISSION / RESULT screens,
    reuse policy, interoperability, gate). §8's DONE note records engine facts.
 2. `FIRELINE-DESIGN.md` §11 "Android application design": already-binding
    decisions (see §4 below), especially 11.1 navigation, 11.2 editor,
@@ -151,6 +151,6 @@ Produce a design brief and then a concrete proposal covering:
 
 ## 8. Suggested opening line for the new chat
 
-"Read HANDOVER-FIRELINE-VISUAL.md in C:\Users\Clemens\Documents\github\robofight
+"Read docs/archive/HANDOVER-FIRELINE-VISUAL.md from the repository root
 and run the design brainstorm it describes. Start with the brand identity and
 palette section, show me options before committing to DESIGN-FIRELINE.md."

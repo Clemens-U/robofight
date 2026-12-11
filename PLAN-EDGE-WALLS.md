@@ -1,7 +1,7 @@
 # PLAN-EDGE-WALLS: thin walls as real mechanics in FIRELINE
 
 > Status: **E1, E1b, E2, E3, E4 and E5 of section 7 are built** (records:
-> sections 10 and 11, `docs/EDGE-E3-RECORD.md`, `docs/EDGE-E4-RECORD.md`,
+> sections 10 and 11, `docs/archive/EDGE-E3-RECORD.md`, `docs/archive/EDGE-E4-RECORD.md`,
 > section 13). DW3 decided (section 8); the other section 8 decisions are
 > assumed and stay reversible. The mechanic is specced into
 > `FIRELINE-DESIGN.md` 3.2/6.2/9/11.4 and into the frozen web layout lock as
@@ -411,8 +411,8 @@ written down for the next bump too.
    the golden master moves with the bump and `verify_layout_v1.py` is the gate that
    proves the frozen layout still matches the regenerated master.
 8. Update the doc anchors: `docs/FIRELINE-WEB.md` §13 to §15,
-   `docs/WEB-W1-RECORD.md`, `docs/WEB-W2-RECORD.md`, `docs/WEB-W3-RECORD.md`,
-   `PLAN-RF8-MULTIAPP.md` and `docs/web/fixtures/README.md`, and
+   `docs/WEB-W1-RECORD.md`, `docs/archive/WEB-W2-RECORD.md`, `docs/WEB-W3-RECORD.md`,
+   `docs/archive/PLAN-RF8-MULTIAPP.md` and `docs/web/fixtures/README.md`, and
    the app-side anchors the plan cites as `docs/FIRELINE-APP.md` section 9.6 and
    `docs/FIRELINE-ENGINE-V1.md`. Neither file is in this checkout, so E1b locates
    them before it claims to have updated them. Every record of a past run states
@@ -541,9 +541,9 @@ the fixture instead of hardcoding `47e28d84c5d61220`.
 
 Historical records, kept at their measured v1 values with a dated note pointing at
 `docs/web/fixtures/parity_matrix.tsv` and `docs/web/fixtures/snapshots.json`:
-`docs/WEB-W1-RECORD.md`, `docs/WEB-W2-RECORD.md`, `docs/WEB-W3-RECORD.md`, `docs/FIRELINE-WEB.md`
+`docs/WEB-W1-RECORD.md`, `docs/archive/WEB-W2-RECORD.md`, `docs/WEB-W3-RECORD.md`, `docs/FIRELINE-WEB.md`
 section 14.1 (its sections 13 to 15, the frozen layout spec, were not touched), and the
-milestone 7 entry of `PLAN-RF8-MULTIAPP.md`. Section 6 and section 10.6 of this plan carry the
+milestone 7 entry of `docs/archive/PLAN-RF8-MULTIAPP.md`. Section 6 and section 10.6 of this plan carry the
 same note. `docs/web/fixtures/README.md` keeps its v1 table marked superseded and adds the v2
 table next to it.
 
@@ -625,7 +625,7 @@ tail `102 MOVE (2/2) | MISSION SUCCESS`, and the prefs again held exactly the th
    are the frozen layout spec and contain no fingerprint to move, so they were not touched; the
    acceptance record in 14.1 carries the dated note. `docs/FIRELINE-APP.md` and
    `docs/FIRELINE-ENGINE-V1.md` do not exist in this checkout. The app-side anchor lives in the
-   milestone 7 entry of `PLAN-RF8-MULTIAPP.md`.
+   milestone 7 entry of `docs/archive/PLAN-RF8-MULTIAPP.md`.
 5. Step 9 asks for a one-time notice. It is the existing card copy (section 11), not new chrome.
 6. Step 10 ends with a commit. Nothing was committed here: the constant, the fixtures and the
    anchors are staged in the working tree for the owner to commit as one commit.
@@ -876,8 +876,8 @@ crosscheck fixture generators, the regenerated fixture data, the layout
 verifier's 15.8 gate, the 5 frozen mockups) plus the dated layout amendment
 `docs/FIRELINE-WEB.md` 15.8.
 
-The full step records are `docs/EDGE-E3-RECORD.md` and
-`docs/EDGE-E4-RECORD.md`: unit tests by name, the close-out matrix run with the
+The full step records are `docs/archive/EDGE-E3-RECORD.md` and
+`docs/archive/EDGE-E4-RECORD.md`: unit tests by name, the close-out matrix run with the
 canonical §11.6 command (`BUILD SUCCESSFUL in 35s`, 178 actionable tasks, exit
 0, 570 tests across 9 result directories, 0 failures), the fixture regeneration
 digests, the device pixel measurement and the browser measurement.
@@ -888,23 +888,23 @@ The §7 acceptance items:
   wall-coloured canvas components (1 010 px in exactly 3 connected components)
   centred on shared cell borders, one cell side long, `0.120-0.140` of a cell
   thick, with the two cells each bar separates holding no filled wall block
-  (`EDGE-E3-RECORD.md` §5). "BEST badges behave as DW3 decided": closed by
+  (`docs/archive/EDGE-E3-RECORD.md` §5). "BEST badges behave as DW3 decided": closed by
   `BEST: SUCCESS  TICK 59` on mission 06, `BEST: SUCCESS  TICK 102` untouched on
   mission 02, and four cards reading `no run recorded yet for engine v2`
-  (`EDGE-E3-RECORD.md` §5).
+  (`docs/archive/EDGE-E3-RECORD.md` §5).
 - **E4, "web and Android describe the same edges for the same mission"**: closed
   across five channels (Android unit, Android device, web unit, the `WALL` /
   `wall_count` fixture rows, and the live browser) that all describe
   `VERTICAL(5,2)`, `HORIZONTAL(2,1)`, `HORIZONTAL(2,2)` for mission 06, and by
   the browser run finishing at `TICK 59` with fingerprint `61fe3d4c` against
   `parity_matrix.tsv` `6-reference` `59 SUCCESS 61fe3d4c35449094` and the device
-  badge `BEST: SUCCESS  TICK 59` (`EDGE-E4-RECORD.md` §6, §7).
+  badge `BEST: SUCCESS  TICK 59` (`docs/archive/EDGE-E4-RECORD.md` §6, §7).
 
 Deviations of these two steps, in full in the records' deviation sections: the
-A-6 label collision resolved by annotation (`EDGE-E3-RECORD.md` 7.1), the legend
+A-6 label collision resolved by annotation (`docs/archive/EDGE-E3-RECORD.md` 7.1), the legend
 entry on its own row on both surfaces (7.2), the Android accessibility wall
 counter that the plan did not ask for (7.3), the web's integer stroke rounding
-(`EDGE-E4-RECORD.md` 9.1), the touch bump that had to move off `.wallseg`
+(`docs/archive/EDGE-E4-RECORD.md` 9.1), the touch bump that had to move off `.wallseg`
 because a rule may not read the custom property it declares (9.2, measured),
 the fixed-size legend keys (9.3), the dropped telemetry counter (9.4, §15.8 now
 states what the code does), the snapshot harness tick cap (9.5), and the

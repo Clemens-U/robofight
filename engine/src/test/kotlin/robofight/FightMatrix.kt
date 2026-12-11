@@ -20,7 +20,7 @@ import kotlin.math.abs
  *
  * Verdict per the spec: a fight "resolves (KO or timed-out, never the
  * 1,000,000-tick ceiling)". The matrix therefore runs each fight in TIMED
- * mode with [BUDGET] = 2,000 ticks (decision recorded in PLAN-CHALLENGE-CODES.md,
+ * mode with [BUDGET] = 2,000 ticks (decision recorded in docs/archive/PLAN-CHALLENGE-CODES.md,
  * 2026-10-13): every fight ends by tick 2,000 at the latest — by KO, or by
  * the time limit (highest HP wins, exact tie = DRAW). The gate: no fight may
  * run past the budget, i.e. the 1,000,000-tick cap is never the thing that

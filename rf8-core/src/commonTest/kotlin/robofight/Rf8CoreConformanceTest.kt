@@ -16,7 +16,7 @@ import robofight.vm.Env
 import robofight.vm.Vm
 
 /**
- * RF-8 core conformance suite (RF8-PLATFORM-SPEC.md §9 + PLAN-RF8-MULTIAPP.md
+ * RF-8 core conformance suite (RF8-PLATFORM-SPEC.md §9 + docs/archive/PLAN-RF8-MULTIAPP.md
  * §6/§7): the machine-layer half of the former engine PortConformanceTest,
  * moved to :rf8-core in Phase 3 with identical assertions.
  *

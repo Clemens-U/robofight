@@ -5,7 +5,7 @@ import robofight.world.Presets
 import java.io.File
 
 /**
- * Phase 0 migration-parity fixtures (PLAN-RF8-MULTIAPP.md §4).
+ * Phase 0 migration-parity fixtures (docs/archive/PLAN-RF8-MULTIAPP.md §4).
  *
  * Pinned assembled-byte fixtures for ALL shipped preset firmware and MYBOT,
  * in both shipping families:

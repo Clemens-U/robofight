@@ -369,7 +369,7 @@ fun main(args: Array<String>) {
     snapshots += scenario(corridor, corridor.referenceSource, listOf(12 to "02-ref-t12", 46 to "02-ref-t46", -1 to "02-ref-final")).map { it.second }
 
     // E4 (PLAN-EDGE-WALLS.md §13.7 item 4): mission 06 GO AROUND (the capstone
-    // renamed from THIN WALL in PLAN-RECONCILE-MAIN-01.md §10 step R4), the first
+    // renamed from THIN WALL in docs/archive/PLAN-RECONCILE-MAIN-01.md §10 step R4), the first
     // authored mission whose snapshots must carry the wall rows. Reference
     // firmware at the matrix probe tick 12 plus a mid-run and final state; the
     // documented failing firmware (spray through the thin wall) at its final.

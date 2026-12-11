@@ -588,7 +588,7 @@ class EdgeWallsTest {
     // ==================== 6. nothing shipped changed ====================
 
     /**
-     * Mission-content adoption, PLAN-RECONCILE-MAIN-01.md §10 step 5. Since
+     * Mission-content adoption, docs/archive/PLAN-RECONCILE-MAIN-01.md §10 step 5. Since
      * missions 01-05 are main's layouts, every authored mission carries thin
      * edges: main's measured 2, 25, 11, 18 and 40 edges for missions 01-05
      * (measured with the engine's own `Layout.edgeCount`) plus mission 06's
@@ -674,7 +674,7 @@ class EdgeWallsTest {
      * ship main's thin-wall layouts, so these fingerprints moved again (the
      * canonical state stamps terrain plus both edge maps). The TICKS are
      * unchanged - `02-ref-final` at 102 and `01-never-final` at 60 are main's
-     * shipped finish ticks (PLAN-RECONCILE-MAIN-01.md §8 decision 1). The
+     * shipped finish ticks (docs/archive/PLAN-RECONCILE-MAIN-01.md §8 decision 1). The
      * docs/web/fixtures TSV/JSON columns are re-cut at the anchor re-baseline
      * (engine v4); these assertions carry the same values.
      */
@@ -736,6 +736,6 @@ class EdgeWallsTest {
         assertTrue(thinState.contains("\nverticalEdges="), "mission 06 stamps its vertical wall column")
         assertTrue(thinState.split("verticalEdges=")[1].take(VERT_EDGE_SLOTS).count { it == '1' } == 13, "mission 06 stamps exactly its 13 vertical edges (the single column x=9, rows 0..12)")
         assertTrue(thinState.split("horizontalEdges=")[1].take(HORIZ_EDGE_SLOTS).count { it == '1' } == 0, "mission 06 stamps no horizontal edge (its wall is one vertical run)")
-        assertEquals(FIRELINE_ENGINE_VERSION, 4, "engine v4 is the shipped version after the reconciliation bump: canonicalState stamps it and MissionDescriptor defaults to it (PLAN-RECONCILE-MAIN-01.md §7 decision 4, re-baseline per PLAN-EDGE-WALLS.md §10.7)")
+        assertEquals(FIRELINE_ENGINE_VERSION, 4, "engine v4 is the shipped version after the reconciliation bump: canonicalState stamps it and MissionDescriptor defaults to it (docs/archive/PLAN-RECONCILE-MAIN-01.md §7 decision 4, re-baseline per PLAN-EDGE-WALLS.md §10.7)")
     }
 }

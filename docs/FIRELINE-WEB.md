@@ -5,7 +5,7 @@ Nothing here is committed to `main` yet: the build work lives on
 `codex/web-w1-kmp-wasm` and `codex/web-w2-parity`.
 **The layout is frozen for v1 (§15, owner decision 2026-11-19) and all build
 decisions D1-D6 are DECIDED (§12a; D2-D5 decided 2026-11-20, §12b is empty). W1
-and W2 are DONE, recorded in `docs/WEB-W1-RECORD.md` and `docs/WEB-W2-RECORD.md`.
+and W2 are DONE, recorded in `docs/WEB-W1-RECORD.md` and `docs/archive/WEB-W2-RECORD.md`.
 W3 (`codex/web-w3-console`) is DONE and its gate set G1-G6 is satisfied, recorded in
 `docs/WEB-W3-RECORD.md` (section 10 is the gate close-out; the matrix stands at 534 tests, zero
 failures). **W4 (`codex/web-w4-integration`, landing page and hosting) is the next phase and is not
@@ -381,7 +381,7 @@ privacy pages.
 
 ## 9. Phased plan (W0..W4), one short-lived branch each
 
-Follows the house pattern (`PLAN-RF8-MULTIAPP.md` 3.1): each phase is a
+Follows the house pattern (`docs/archive/PLAN-RF8-MULTIAPP.md` 3.1): each phase is a
 `codex/<topic>` branch, headless gate first, then the Gradle matrix, then a
 status block in the plan.
 
@@ -405,7 +405,7 @@ status block in the plan.
   failing firmware), arithmetic audit of `Long`/`Int` semantics on wasmJs and
   js, and the `MAX_TICKS` / source-size limit enforcement on the web input
   path. Gate: G1-G3, G6 green on both targets; fingerprint matrix checked in.
-  **DONE 2026-11-20, gate met.** Record: `docs/WEB-W2-RECORD.md`. The matrix was
+  **DONE 2026-11-20, gate met.** Record: `docs/archive/WEB-W2-RECORD.md`. The matrix was
   10 rows (5 missions x reference + failing firmware) plus 120 golden trace
   lines at that step (16 rows and 192 trace lines since mission 06,
   `docs/web/fixtures/README.md`), generated from live engine state by `docs/web/fixtures/ParityMatrix.kt`
@@ -474,7 +474,7 @@ W4 is small. A rough read: W1 a session or two, W2 a session, W3 the largest
   replay" rule.
 - **A-9 to `FIRELINE-DESIGN.md` §14**: acceptance list gains a web gate
   (G1-G6 of §4) that does not alter the Android gates.
-- **A-10 to `PLAN-RF8-MULTIAPP.md`**: add Phase 7 "Browser target (W0..W4)"
+- **A-10 to `docs/archive/PLAN-RF8-MULTIAPP.md`**: add Phase 7 "Browser target (W0..W4)"
   with the W1 kill criterion (toolchain unreachable -> stop and re-decide, do
   not fork the engine) and the rule that `commonMain` moves carry zero semantic
   change and must keep byte-level fixture `FirmwareFixturesTest` untouched.
@@ -539,7 +539,7 @@ W4 is small. A rough read: W1 a session or two, W2 a session, W3 the largest
 - **D5 engine route and W3 go (DECIDED 2026-11-20).** Option A (Kotlin
   Multiplatform -> wasmJs) is confirmed on this machine: W1 proved the real engine
   compiles to wasmJs and both test targets run the same suites, W2 proved
-  cross-target arithmetic parity (`docs/WEB-W1-RECORD.md`, `docs/WEB-W2-RECORD.md`).
+  cross-target arithmetic parity (`docs/WEB-W1-RECORD.md`, `docs/archive/WEB-W2-RECORD.md`).
   `js` stays a documented fallback, and Option B (separate JS engine) stays
   rejected. The owner's D2/D3/D4 scope decisions of 2026-11-20 authorize W3; W4
   proceeds only after the W3 gate is met. The remaining unknown is effort, not
@@ -556,7 +556,7 @@ the W3 gate.
 | risk | impact | mitigation |
 |---|---|---|
 | KMP/wasm artifacts unreachable through this machine's curated Maven egress | W1 blocked | pre-probed 2026-11-19 (§0) and confirmed in W1: the engine compiles to wasm and both test targets run. What actually had to be worked around was the toolchain's own artifact downloads (node dist, yarn, binaryen), fixed for node and yarn in `gradle/wasm-toolchain.gradle` + `kotlin.js.yarn=false`; binaryen is still unreachable, so the `...Optimize` wasm tasks do not run on this machine (see `docs/WEB-W1-RECORD.md` §4). Fallback order (vendored toolchain, js target, Option B) kept as insurance |
-| `Long` / integer arithmetic drift on wasmJs or js | silent determinism divergence, worst failure mode of the project | no floats in rules/RNG, arithmetic audit in W2, pinned fingerprints (G2/G3), keep wasmJs primary (native i64) and js only as fallback. **Audited 2026-11-20 (W2, `docs/WEB-W2-RECORD.md` §5): 0 `Float`/`Double`/`Math`/`kotlin.random` sites in engine `commonMain`, all 64-bit work is the LCG step and the FNV loop, and 29 pinned vectors plus the 10-row matrix and its 120 pinned trace lines are identical on `jvm` and `wasmJs` (19 W2 tests)** |
+| `Long` / integer arithmetic drift on wasmJs or js | silent determinism divergence, worst failure mode of the project | no floats in rules/RNG, arithmetic audit in W2, pinned fingerprints (G2/G3), keep wasmJs primary (native i64) and js only as fallback. **Audited 2026-11-20 (W2, `docs/archive/WEB-W2-RECORD.md` §5): 0 `Float`/`Double`/`Math`/`kotlin.random` sites in engine `commonMain`, all 64-bit work is the LCG step and the FNV loop, and 29 pinned vectors plus the 10-row matrix and its 120 pinned trace lines are identical on `jvm` and `wasmJs` (19 W2 tests)** |
 | Two UIs drifting from each other over time | player confusion, double maintenance | panel mapping in §6, shared copy, shared cheat sheet text, one mission data source generated once |
 | Landing page turns into an app shell | slower first paint, worse crawlability of a currently clean static page | `/play/` path for the app, static landing page untouched except nav + copy, wasm loaded only on `#play` |
 | Big initial download (few MB wasm) | cold-start friction on mobile | gzip/brotli, long cache, size budget gate in W4, plain HTML mission picker before the engine arrives |
@@ -603,7 +603,7 @@ Record status 2026-11-21 (current state restated 2026-11-27): the fingerprints i
 and the `$47e28d84` values cited in §2, §4 gate G4 and §9 W3, were measured under engine v1.
 `FIRELINE_ENGINE_VERSION` is 4 (`FirelineRules.kt:21`): the edge-wall step E1b
 (`PLAN-EDGE-WALLS.md` section 11) raised it to 2, and the main-layout reconciliation
-(`PLAN-RECONCILE-MAIN-01.md` §10 step 7) raised it to 4 with the §10.7 re-baseline recipe, which
+(`docs/archive/PLAN-RECONCILE-MAIN-01.md` §10 step 7) raised it to 4 with the §10.7 re-baseline recipe, which
 moved every state fingerprint. The measurements below are kept as recorded; they belong to the
 pre-reconciliation catalog (the recorded 26-wall mission 02 grid is now 1 terrain wall cell plus 25
 thin edges, and mission 06 is `GO AROUND` with 13 thin edges). The current values are in
@@ -622,7 +622,7 @@ frozen layout spec and were not touched.
   runs produced byte-identical fixture JSON.
 - Cross-container check: mission 02 with the reference firmware finishes at
   tick 102 with fingerprint `47e28d84c5d61220`, matching the Milestone 7
-  acceptance record `$47e28d84` measured on `emulator-5554` (`PLAN-RF8-MULTIAPP.md`
+  acceptance record `$47e28d84` measured on `emulator-5554` (`docs/archive/PLAN-RF8-MULTIAPP.md`
   9.6). The engine therefore produced the mockup's world on the same path that
   the Android app used.
 - Fixture results: mission 01 reference firmware succeeds at tick 17
@@ -947,7 +947,7 @@ tick 46 state with `CORRIDOR-REF.ASM`:
   all duplicate content that already has a home.
 - Wrapping the source pane in a second `pre`: nested scrollable boxes.
 
-### 15.8 Dated layout amendment (2026-11-25, step E4, `docs/EDGE-E4-RECORD.md`)
+### 15.8 Dated layout amendment (2026-11-25, step E4, `docs/archive/EDGE-E4-RECORD.md`)
 
 The grid gains a **thin edge wall** overlay: a bar painted ON a cell border, never a
 cell, never a glyph (`PLAN-EDGE-WALLS.md` §3, §5; `DESIGN-FIRELINE.md` amendment A-6).
@@ -972,11 +972,11 @@ model of 15.3 does not move and the 400-cell gate is untouched:
   var(--wall-stroke))}`. The bump cannot be written on `.wallseg` reading its own
   `--wall-stroke`: a rule that references the custom property it declares is invalid at
   computed-value time, and the bar would keep the 2 px desktop width (measured,
-  `EDGE-E4-RECORD.md` deviation 2). The legend bar follows the Android
+  `docs/archive/EDGE-E4-RECORD.md` deviation 2). The legend bar follows the Android
   `EdgeWallGeometry` ratio under the same floor,
   `.legend .edgebar{height:max(4px, calc(var(--cell, 11px) * 0.185))}`. The web ratios
   match the Android recipe; the rounding differs because CSS cannot stroke a fraction
-  (`EDGE-E4-RECORD.md` deviation 1).
+  (`docs/archive/EDGE-E4-RECORD.md` deviation 1).
 - Legend: the block under the grid gains an 11th item, a drawn `<span class="edgebar">`
   plus `thin wall, blocks the way`, single occurrence (15.4) inside the grid region only.
 - The overlay adds nothing to the readouts: telemetry and the runout keep their v1 rows

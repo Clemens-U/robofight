@@ -14,12 +14,12 @@ LibGDX, NO Gradle at build time**. `engine/` = pure JVM (ISA/assembler/VM/world 
 Android (programmatic UI only).
 
 **Authoritative docs (read these first):**
-- `PLAN-CHALLENGE-CODES.md` — implementation plan. **Stage 4 = R3** (spec at lines
+- `docs/archive/PLAN-CHALLENGE-CODES.md` — implementation plan. **Stage 4 = R3** (spec at lines
   244–275). Also the "Locked v1 decisions" section near the top.
 - `CHALLENGE-CODES.md` — locked format spec (fields §4, modes §6, response §8, display
   policy §4.1, error strings §10, validation §11).
-- `HANDOVER-R2.md` — prior release context (import/preview/playback/save).
-- `MOCKUP-CHALLENGE-R2.html` — visual concept; R3 builder/replay follow the same
+- `docs/archive/HANDOVER-R2.md` — prior release context (import/preview/playback/save).
+- `docs/archive/MOCKUP-CHALLENGE-R2.html` — visual concept; R3 builder/replay follow the same
   phosphor/terminal look, `Press Start 2P`, and reuse `ArenaView`.
 
 ---
@@ -113,7 +113,7 @@ below). Installed on `emulator-5554`.
 - R2 note still applies: the ADB `am start --es` harness cannot deliver string extras
   on this build, so the inbound share-receive path can't be ADB-driven — but the
   outbound chooser is verified, and manual paste/import is the proven re-entry path.
-- Build recipe: see the `robofight-android-build` skill and `HANDOVER-R2.md`;
+- Build recipe: see the `robofight-android-build` skill and `docs/archive/HANDOVER-R2.md`;
   `bash build-android.sh` from repo root; `run-headless-tests.sh` for the suites.
   Pass `C:/` native paths to native tools (never `/c/` MSYS paths).
 

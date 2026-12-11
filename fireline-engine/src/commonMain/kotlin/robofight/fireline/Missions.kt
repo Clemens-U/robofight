@@ -10,7 +10,7 @@ package robofight.fireline
  * carries the two thin edge wall blocks of PLAN-EDGE-WALLS.md §4 (WALL_VERT
  * 20x19, WALL_HORIZ 19x20).
  *
- * Missions 01-05 are the layouts origin/main ships (PLAN-RECONCILE-MAIN-01.md
+ * Missions 01-05 are the layouts origin/main ships (docs/archive/PLAN-RECONCILE-MAIN-01.md
  * §8 decision 1 / §10 step 5): main revised all five MVP layouts to teach its
  * thin walls, so each one now carries thin edge walls — 2, 25, 11, 18 and 40
  * edges for missions 01 to 05 in order, measured with the engine's own
@@ -371,7 +371,7 @@ object Missions {
     )
 
     // ---- 9.6 ----
-    // GO AROUND, the thin-wall capstone (PLAN-RECONCILE-MAIN-01.md §10 step R4,
+    // GO AROUND, the thin-wall capstone (docs/archive/PLAN-RECONCILE-MAIN-01.md §10 step R4,
     // fire half measured in step R5). One vertical thin wall:
     // vertEdgeSegment(9, 0, 12), 13 edges on the border between (9,y) and (10,y)
     // for rows 0..12. The rover starts west at (2,10) facing east: its straight

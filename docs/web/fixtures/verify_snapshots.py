@@ -33,7 +33,7 @@ for s in snaps:
         assert not bad, (s["label"], key, bad)
     tg = set("".join(s["terrain"]))
     assert tg <= set(".#FWEPRC"), (s["label"], tg)
-    # E4 (PLAN-EDGE-WALLS.md §13.7 item 4), re-baselined by PLAN-RECONCILE-MAIN-01.md
+    # E4 (PLAN-EDGE-WALLS.md §13.7 item 4), re-baselined by docs/archive/PLAN-RECONCILE-MAIN-01.md
     # §10: mission 06 is GO AROUND (13 vertical segments at column 9, rows 0..12)
     # and every authored mission now carries thin edge walls (2, 25, 11, 18, 40,
     # 13 for ids 1..6). WALL_VERT is 20 rows x 19 glyphs (the edge RIGHT of each
@@ -80,7 +80,7 @@ assert n["01-ref-final"]["status"] == "SUCCESS" and n["01-ref-final"]["fire_inte
 assert n["02-ref-final"]["status"] == "SUCCESS" and n["02-ref-final"]["fire_intensity_total"] == 0
 assert "ON_EXIT" in n["02-ref-final"]["mission_bits"]["readable"]
 assert n["01-ref-t0"]["tick"] == 0 and n["01-ref-t0"]["events"] == []
-# E4 (PLAN-EDGE-WALLS.md §13.7 item 4), re-baselined by PLAN-RECONCILE-MAIN-01.md
+# E4 (PLAN-EDGE-WALLS.md §13.7 item 4), re-baselined by docs/archive/PLAN-RECONCILE-MAIN-01.md
 # §10: every authored mission carries thin edge walls; mission 06 is GO AROUND.
 # Static layout state: every snapshot of one mission carries the same wall rows
 # across ticks and firmwares. Measured counts (engine v4): mission ids 1..6 carry

@@ -104,7 +104,7 @@ class W3PermalinkTest {
         // parity_matrix.tsv row 2-reference (engine v4): SUCCESS at tick 102,
         // final hash 5cd373d7f4a15c81. The plan's §2 / G4 citations still print
         // the engine-v1 value `$47e28d84`; PLAN-EDGE-WALLS.md section 11.1
-        // records v1 -> v2 and PLAN-RECONCILE-MAIN-01.md §7 decision 4 records
+        // records v1 -> v2 and docs/archive/PLAN-RECONCILE-MAIN-01.md §7 decision 4 records
         // the v2 -> v4 bump (docs/web/fixtures/README.md).
         val decoded = Permalink.decode(pinned("2-reference").link, authoredIds)
         assertIs<Permalink.Decoded.Ok>(decoded)

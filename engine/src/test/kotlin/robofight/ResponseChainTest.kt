@@ -13,7 +13,7 @@ import robofight.world.Presets
 import robofight.world.SPAWN_SEPARATE
 
 /**
- * Response chain (PLAN-CHALLENGE-CODES.md §4.2): A wins → response code →
+ * Response chain (docs/archive/PLAN-CHALLENGE-CODES.md §4.2): A wins → response code →
  * B wins → second response code; every hop replays deterministically.
  *
  * Fixture (probe-verified 2026-10-20): MAZE / KO (mode 0) / SEPARATE /

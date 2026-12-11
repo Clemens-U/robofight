@@ -36,7 +36,7 @@ PROBE_TICK = 12
 EXPECTED_MISSION_ROWS = 12  # 6 authored missions x (reference + failing)
 EXPECTED_WALL_ROWS = 4  # PLAN-EDGE-WALLS.md §12: three walled layouts plus the wall removed
 EXPECTED_ROWS = EXPECTED_MISSION_ROWS + EXPECTED_WALL_ROWS
-# Step E5 (PLAN-EDGE-WALLS.md §13) was superseded by PLAN-RECONCILE-MAIN-01.md
+# Step E5 (PLAN-EDGE-WALLS.md §13) was superseded by docs/archive/PLAN-RECONCILE-MAIN-01.md
 # §10 (content decision): every authored mission in Missions.kt now carries thin
 # edge walls (2, 25, 11, 18, 40 and 13 segments for missions 01..06, measured in
 # parity_matrix.tsv). The isolation gate stays, inverted: every authored mission

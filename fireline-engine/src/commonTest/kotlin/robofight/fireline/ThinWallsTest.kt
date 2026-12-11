@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 /**
  * Ported coverage from origin/main's `ThinWallsTest.kt` (`src/test/kotlin`),
- * absorbed into `commonTest` by the reconcile merge (PLAN-RECONCILE-MAIN-01.md
+ * absorbed into `commonTest` by the reconcile merge (docs/archive/PLAN-RECONCILE-MAIN-01.md
  * §8 decision 4: "EdgeWallsTest must be rewritten to the resolved rules and
  * absorb main's ThinWallsTest coverage; running both suites against different
  * rules is not an option").
@@ -141,7 +141,7 @@ class ThinWallsTest {
                 blocked.tickOnce()
                 open.tickOnce()
             }
-            assertEquals(1, blocked.fireCellsBurning(), "seed $seed: the wall keeps every neighbour out (main's guard, PLAN-RECONCILE-MAIN-01.md §8)")
+            assertEquals(1, blocked.fireCellsBurning(), "seed $seed: the wall keeps every neighbour out (main's guard, docs/archive/PLAN-RECONCILE-MAIN-01.md §8)")
             assertEquals(open.spreadRng.state, blocked.spreadRng.state, "seed $seed: the wall never shifts the spread RNG stream (the guard sits after both draws)")
             if (open.fireCellsBurning() > 1) openIgnitions++
         }

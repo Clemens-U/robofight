@@ -17,7 +17,7 @@
 
 Current state: **R2 built + device smoke passed** — `versionCode = 6`, `versionName =
 "0.5-codes"` (set in `app/src/main/AndroidManifest.xml`; built offline, no Gradle).
-See `HANDOVER-R2.md` for the full status and smoke results.
+See `docs/archive/HANDOVER-R2.md` for the full status and smoke results.
 
 ## Why this split
 

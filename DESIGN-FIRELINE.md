@@ -11,7 +11,7 @@ This doc governs the visual layer only; all simulation facts are owned by
 `FIRELINE-DESIGN.md` and `fireline-engine/` sources.
 
 Sources used: FIRELINE-DESIGN.md sections 1, 6.3, 7.5, 9, 11, 12;
-PLAN-RF8-MULTIAPP.md sections 8.4, 9; DESIGN.md section 3 (house style);
+docs/archive/PLAN-RF8-MULTIAPP.md sections 8.4, 9; DESIGN.md section 3 (house style);
 `app/src/main/kotlin/robofight/android/ArenaView.kt` (render ratios and real
 hex values); `STORE-LISTINGS.md` section 4 (icon lineage);
 `fireline-engine/src/commonMain/kotlin/robofight/fireline/Missions.kt` and
@@ -483,8 +483,8 @@ palette and dense telemetry, not CRT nostalgia.
   so this is flagged rather than assumed.
 - A-5: rover identity tile (panel-2 background + bold glyph) as the grayscale
   and CVD backstop.
-- A-6 (APPLIED 2026-11-25, steps E3/E4, `docs/EDGE-E3-RECORD.md` and
-  `docs/EDGE-E4-RECORD.md`): the thin edge wall is a border segment, not a
+- A-6 (APPLIED 2026-11-25, steps E3/E4, `docs/archive/EDGE-E3-RECORD.md` and
+  `docs/archive/EDGE-E4-RECORD.md`): the thin edge wall is a border segment, not a
   glyph. A blocked edge is painted as a short thick line from one lattice
   intersection to the next, in the existing wall token, over the open cell
   borders: Android `strokeWidth = cell * 0.14` floored at 2 px (the Arena

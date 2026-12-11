@@ -170,7 +170,7 @@ class Step10AuthoredMissionsTest {
 
     /**
      * Mission 06 (FIRELINE-DESIGN.md §9.6, PLAN-EDGE-WALLS.md §13, resolved by
-     * PLAN-RECONCILE-MAIN-01.md §8): the facts a thin wall teaches, on this
+     * docs/archive/PLAN-RECONCILE-MAIN-01.md §8): the facts a thin wall teaches, on this
      * level's own geometry. (1) It is not a cell: the cell behind it stays free
      * terrain and a straight MOVE across the walled edge simply does not happen.
      * (2) It gates water: every packet the documented failing variant fires at
@@ -248,7 +248,7 @@ class Step10AuthoredMissionsTest {
             blockedLines.take(2),
             "two exact control event lines, measured at ticks 17 and 21",
         )
-        assertFalse(crossedEdge, "the merged rule (PLAN-RECONCILE-MAIN-01.md §8) blocks fire spread across a walled edge: the pocket fire never crosses x=9 in this run")
+        assertFalse(crossedEdge, "the merged rule (docs/archive/PLAN-RECONCILE-MAIN-01.md §8) blocks fire spread across a walled edge: the pocket fire never crosses x=9 in this run")
         assertEquals(FailureReason.TIME_EXPIRED, failing.failureReason,
             "the fire stays behind the wall, the rover survives behind it, and the spray-only bot simply runs out of time (measured: hp ${failing.rover.hp} at tick ${failing.tick})")
         assertTrue(failing.rover.hp > 0, "the wall that stops the fire also keeps the rover alive (measured hp 92; without the wall the same bot dies at tick 59)")

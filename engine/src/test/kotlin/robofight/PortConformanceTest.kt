@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * Port-catalog conformance suite — Arena-world half (RF8-PLATFORM-SPEC.md §9
- * + PLAN-RF8-MULTIAPP.md §6 Phase 2 required tests).
+ * + docs/archive/PLAN-RF8-MULTIAPP.md §6 Phase 2 required tests).
  *
  * Phase 3 (§7) split the original suite in two: the machine-layer checks
  * (ISA v1 pinned snapshot, VM dispatch coverage, NOP timing, catalog

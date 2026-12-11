@@ -17,7 +17,7 @@ import java.util.Locale
  * Arena app use `botfiles` (BotFiles.kt) applies here, and the shape is
  * deliberately mirrored rather than shared: FIRELINE owns its own database
  * file and its own table, and never reads Arena's app data
- * (PLAN-RF8-MULTIAPP.md 9.4).
+ * (docs/archive/PLAN-RF8-MULTIAPP.md 9.4).
  *
  * Flat namespace, no folders: one table of unique case-insensitive name ->
  * RF-8 source text. All acceptance rules (name sanitization, duplicate

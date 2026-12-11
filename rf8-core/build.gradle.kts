@@ -1,7 +1,7 @@
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
 // RF-8 core — pure Kotlin library (no Android, no UI, no filesystem, no
-// network, no game-content dependency; PLAN-RF8-MULTIAPP.md §7).
+// network, no game-content dependency; docs/archive/PLAN-RF8-MULTIAPP.md §7).
 //
 // Owns the machine layer: ISA table + port catalog (robofight.isa), assembler
 // (robofight.assembler), disassembler (robofight.disasm) and virtual machine

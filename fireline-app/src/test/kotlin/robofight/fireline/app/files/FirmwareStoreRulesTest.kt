@@ -187,7 +187,7 @@ class FirmwareStoreRulesTest {
         )
     }
 
-    // ---- lineup seam (PLAN-RECONCILE-MAIN-01.md 10 item 6) ---------------------
+    // ---- lineup seam (docs/archive/PLAN-RECONCILE-MAIN-01.md 10 item 6) ---------------------
 
     private class FakeKeyValues : KeyValues {
         val map = HashMap<String, String>()

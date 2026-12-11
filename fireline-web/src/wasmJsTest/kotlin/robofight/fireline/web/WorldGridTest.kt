@@ -264,7 +264,7 @@ class WorldGridTest {
 
         // Authored layout coordinates of Missions.CORRIDOR (terrainRows; the
         // pocket is sealed by thin edges, not terrain, since the main-layout
-        // adoption - see PLAN-RECONCILE-MAIN-01.md §10 step 3).
+        // adoption - see docs/archive/PLAN-RECONCILE-MAIN-01.md §10 step 3).
         val wallAt = Pair(3, 2)       // the wall directly ahead of spawn
         val refillAt = Pair(8, 10)     // approach-side firebreak
         val pocketRefillAt = Pair(10, 10)  // pocket refill cell
@@ -638,7 +638,7 @@ class WorldGridTest {
     }
 
     /**
-     * Re-cut by PLAN-RECONCILE-MAIN-01.md §10 step 3 (main's mission content now
+     * Re-cut by docs/archive/PLAN-RECONCILE-MAIN-01.md §10 step 3 (main's mission content now
      * carries thin walls in every mission): each mission 1..5 renders the literal
      * edge set the engine reports, in the engine's row-major order.
      */

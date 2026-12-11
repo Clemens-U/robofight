@@ -58,7 +58,7 @@ object MissionPickerModel {
         if (missionId in FREE_MISSION_IDS) null else missionId - 1
 
     /**
-     * Unlock rule (PLAN-RECONCILE-MAIN-01.md 10 item 6): ids 1 to 3 are always
+     * Unlock rule (docs/archive/PLAN-RECONCILE-MAIN-01.md 10 item 6): ids 1 to 3 are always
      * open, ids 4 to 6 open only when the previous mission in catalog order has
      * a recorded SUCCESS.
      *

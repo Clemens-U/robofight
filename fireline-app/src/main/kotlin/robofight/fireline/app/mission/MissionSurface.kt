@@ -47,7 +47,7 @@ class MissionSurface(
             ?: "no mission firmware selected  //  select a file in FILES"
         column.addView(notice)
         column.addView(text(8, theme.textDim, MissionPickerModel.LINEUP_LABEL, theme.workFace))
-        // Progress-based lineup (PLAN-RECONCILE-MAIN-01.md 10 item 6): all six
+        // Progress-based lineup (docs/archive/PLAN-RECONCILE-MAIN-01.md 10 item 6): all six
         // cards stay visible in catalog order; a gated card renders as a locked
         // card whose OPEN MISSION action is replaced by the lock copy.
         for (card in MissionPickerModel.cards { bestStore.get(it.id, FIRELINE_ENGINE_VERSION) }) {
@@ -73,7 +73,7 @@ class MissionSurface(
         head.addView(text(9, if (card.locked) theme.textDim else theme.textBright, "${card.idLabel}  ${card.name}", theme.displayFace))
         // Best badge for the shipped engine version (FIRELINE-DESIGN 12.1, DW3): the
         // card renders `MissionPickerModel.badgeLabel` on its header line, right
-        // aligned, the same line `docs/EDGE-E3-RECORD.md` 4 recorded. A card with no
+        // aligned, the same line `docs/archive/EDGE-E3-RECORD.md` 4 recorded. A card with no
         // recorded run keeps the empty-state line below instead.
         card.badgeLabel?.let { label ->
             head.addView(text(9, theme.textBright, label, theme.workFace).apply {

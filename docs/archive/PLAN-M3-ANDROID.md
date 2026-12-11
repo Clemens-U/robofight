@@ -25,7 +25,7 @@ runs headless). M2 desktop CLI stays as an optional dev sandbox; it is NOT the p
 - `libs/` — all gdx/lwjgl jars (desktop-only).
 - `desktop/` — keep only if you want the M2 CLI sandbox; not part of the Android build.
 - `build/core`, `build/desktop` — stale.
-- KEEP: `engine/` (the core), `firmware/*.asm`, `DESIGN.md`, `PLAN-M3-ANDROID.md`.
+- KEEP: `engine/` (the core), `firmware/*.asm`, `DESIGN.md`, `docs/archive/PLAN-M3-ANDROID.md`.
 
 ## 3. Build toolchain (already installed — use it, do NOT add Gradle)
 - **JDK:** `C:\Program Files\Android\Android Studio\jbr\bin\java` (Java 25, JRE).

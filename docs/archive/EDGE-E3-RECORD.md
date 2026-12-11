@@ -77,7 +77,7 @@ unchanged, cell by cell).
 One `--rerun-tasks --offline` build (Gradle 9.6.0, JBR 25) on 2026-11-25,
 `BUILD SUCCESSFUL in 34s`, `176 actionable tasks: 176 executed`, exit 0. The
 matrix command, its full result table and the fixture-gate lines are written in
-`docs/EDGE-E4-RECORD.md` §4 and §5; the `:fireline-app` rows belong to this step:
+`docs/archive/EDGE-E4-RECORD.md` §4 and §5; the `:fireline-app` rows belong to this step:
 
 | module | result dir | tests | failures | errors | skipped | XML files |
 |---|---|---|---|---|---|---|
@@ -167,7 +167,7 @@ The E5 acceptance line "the on-screen wall is an E3 acceptance item"
 It proves mission 06's grid at tick 0 and mission 02's wall-free control. It does
 not play mission 06 to a win on device (the engine-side playthrough is pinned by
 `parity_matrix.tsv` `6-reference` `61fe3d4c35449094` and was replayed in the
-browser, `docs/EDGE-E4-RECORD.md` §7), it does not measure landscape, and it
+browser, `docs/archive/EDGE-E4-RECORD.md` §7), it does not measure landscape, and it
 does not test a wall cell drawn next to a wall segment (no authored mission has
 both; `aFilledWallCellProducesNoSegment` covers the mapping rule instead).
 

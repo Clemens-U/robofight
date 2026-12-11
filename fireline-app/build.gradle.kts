@@ -1,4 +1,4 @@
-// FIRELINE Android app (PLAN-RF8-MULTIAPP.md §9.1).
+// FIRELINE Android app (docs/archive/PLAN-RF8-MULTIAPP.md §9.1).
 //
 // Separate installable package from Opcode Arena: namespace/applicationId
 // robofight.fireline, its own label, icon, database filename and versioning.

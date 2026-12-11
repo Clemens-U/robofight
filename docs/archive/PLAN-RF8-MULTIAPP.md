@@ -43,7 +43,7 @@ robofight/
 
   RF8-PLATFORM-SPEC.md
   FIRELINE-DESIGN.md
-  PLAN-RF8-MULTIAPP.md
+  docs/archive/PLAN-RF8-MULTIAPP.md
 ```
 
 Gradle dependencies:

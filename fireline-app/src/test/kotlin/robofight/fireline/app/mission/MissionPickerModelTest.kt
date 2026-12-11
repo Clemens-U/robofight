@@ -77,7 +77,7 @@ class MissionPickerModelTest {
         assertEquals(FIRELINE_ENGINE_VERSION, success.engineVersion)
     }
 
-    // ---- catalog and unlock rule (PLAN-RECONCILE-MAIN-01.md 10 item 6) --------
+    // ---- catalog and unlock rule (docs/archive/PLAN-RECONCILE-MAIN-01.md 10 item 6) --------
     // Owner decision 3 shape (b): ids 01 to 03 are free, ids 04 to 06 unlock on a
     // recorded SUCCESS in the previous mission in catalog order. This replaces
     // the released line's fixed free trio (ids 01, 02 and 04), which no longer

@@ -2,7 +2,7 @@
 //
 // This is the Arena world/simulator layer: world rules and the 5 preset
 // bots. The RF-8 machine layer (ISA, port catalog, assembler, disassembler,
-// VM) moved to the pure module :rf8-core in Phase 3 (PLAN-RF8-MULTIAPP.md §7)
+// VM) moved to the pure module :rf8-core in Phase 3 (docs/archive/PLAN-RF8-MULTIAPP.md §7)
 // and arrives here through `implementation(project(":rf8-core"))`. It is
 // shared with the Android app (:app) via `implementation(project(":engine"))`.
 //

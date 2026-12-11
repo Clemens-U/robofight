@@ -4,7 +4,7 @@ import robofight.assembler.assemble
 import robofight.challenge.ChallengeFormat
 
 /**
- * Phase 0 challenge-code fixture (PLAN-RF8-MULTIAPP.md §4).
+ * Phase 0 challenge-code fixture (docs/archive/PLAN-RF8-MULTIAPP.md §4).
  *
  * A small canonical `eng=1` challenge code saved verbatim as a migration
  * fixture. Baseline (engine version 1): it must parse Ok with NO warning,

@@ -3,7 +3,7 @@ package robofight.fireline.app.files
 import java.util.Locale
 
 /**
- * FIRELINE file-name rules for RF-8 source files (PLAN-RF8-MULTIAPP.md 9.2/9.4:
+ * FIRELINE file-name rules for RF-8 source files (docs/archive/PLAN-RF8-MULTIAPP.md 9.2/9.4:
  * FILES stores plain `.asm` documents).
  *
  * The rules are deliberately strict and Android-free so they are testable on a

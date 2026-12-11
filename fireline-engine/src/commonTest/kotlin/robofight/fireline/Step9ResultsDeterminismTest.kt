@@ -83,7 +83,7 @@ private val GOLDEN_TRACE =
         assertEquals(
             listOf("engine", "tick", "rover", "terrain", "verticalEdges", "horizontalEdges", "fire", "civilians", "packets", "objective", "rng"),
             lines.filter { it.isNotEmpty() }.map { it.substringBefore('=') },
-            "§13.2 fixes the components and their order; the reconcile merge (PLAN-RECONCILE-MAIN-01.md §8) adds main's two edge maps right after terrain",
+            "§13.2 fixes the components and their order; the reconcile merge (docs/archive/PLAN-RECONCILE-MAIN-01.md §8) adds main's two edge maps right after terrain",
         )
         assertEquals(400, lines[3].substringAfter('=').split(',').size, "terrain is row-major over 400 cells")
         assertEquals(VERT_EDGE_SLOTS, lines[4].substringAfter('=').length, "verticalEdges is the row-major edge grid as 1/0 with no separators")

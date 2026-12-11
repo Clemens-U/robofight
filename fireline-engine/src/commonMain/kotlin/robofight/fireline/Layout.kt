@@ -197,7 +197,7 @@ class Layout(
     /**
      * Row-major defensive copies of the two wall arrays. They serve the
      * renderers of PLAN-EDGE-WALLS.md steps E3/E4 and, since the reconcile
-     * merge (PLAN-RECONCILE-MAIN-01.md §8), the canonical final-state hash
+     * merge (docs/archive/PLAN-RECONCILE-MAIN-01.md §8), the canonical final-state hash
      * too: [verticalEdgesRowMajor] and [horizontalEdgesRowMajor] are the
      * inputs `FirelineWorld.canonicalState` stamps, in main's shape and
      * naming. [wallVertRowMajor] / [wallHorizRowMajor] are the same arrays

@@ -1,7 +1,7 @@
 package robofight.fireline.app.files
 
 /**
- * FIRELINE firmware source text rules (the storage half of PLAN-RF8-MULTIAPP.md
+ * FIRELINE firmware source text rules (the storage half of docs/archive/PLAN-RF8-MULTIAPP.md
  * 9.2). This file is Android-free on purpose: it is the acceptance layer every
  * editor save, import and duplicate passes through, and it is exercised by the
  * plain-JVM unit tests.
@@ -86,7 +86,7 @@ sealed class SaveOutcome {
 }
 
 /**
- * The FIRELINE-private firmware store (PLAN-RF8-MULTIAPP.md 9.4: FIRELINE keeps
+ * The FIRELINE-private firmware store (docs/archive/PLAN-RF8-MULTIAPP.md 9.4: FIRELINE keeps
  * its own copy and never reaches into Arena's private data). Names are
  * case-insensitive and unique; the two implementations are the Android SQLite
  * store and [InMemoryFirmwareRepository] for tests and previews.

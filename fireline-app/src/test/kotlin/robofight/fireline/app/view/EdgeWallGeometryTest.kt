@@ -116,7 +116,7 @@ class EdgeWallGeometryTest {
     }
 
     /**
-     * Since the mission-content adoption (PLAN-RECONCILE-MAIN-01.md §10 step 5)
+     * Since the mission-content adoption (docs/archive/PLAN-RECONCILE-MAIN-01.md §10 step 5)
      * every authored mission carries thin edges: main's 2, 25, 11, 18 and 40
      * for missions 01-05 plus mission 06's 13 (the R4 GO AROUND wall column).
      * The renderer must show each of them as edge segments straight from the

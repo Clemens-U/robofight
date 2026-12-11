@@ -83,7 +83,7 @@ $productionHead = @'
 '@
 
 $html = $html.Replace('  <title>Opcode Arena — Terminal 80</title>', $productionHead.TrimEnd())
-$html = [regex]::Replace($html, '\s*<a class="switcher" href="index\.html">\[BACK TO 3 DIRECTIONS\]</a>', '')
+$html = [regex]::Replace($html, '\s*<a class="switcher" href="\.\./\.\./docs/archive/website/mockups/index\.html">\[BACK TO 3 DIRECTIONS\]</a>', '')
 $html = [regex]::Replace($html, 'id="panel-(about|system|codes|editions|circuit)"', 'id="$1"')
 $html = $html.Replace(' tabindex="-1" hidden', ' tabindex="-1"')
 $html = $html.Replace('<body>', "<body>`r`n  <!-- Production build generated from website/mockups/terminal-80.html -->")

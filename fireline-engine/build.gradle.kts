@@ -1,7 +1,7 @@
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
 // RF-8: FIRELINE world engine — pure Kotlin library (FIRELINE-DESIGN.md;
-// PLAN-RF8-MULTIAPP.md §8.1).
+// docs/archive/PLAN-RF8-MULTIAPP.md §8.1).
 //
 // Owns the FIRELINE world profile: static layout decoding, rover body state,
 // water packets, dynamic fire + deterministic spread, civilians, objectives,

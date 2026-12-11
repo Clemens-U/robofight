@@ -126,7 +126,7 @@ robofight/
   build-android.sh      offline Gradle build for the signed Free APK
   DESIGN.md             locked design spec (the source of truth)
   MANUAL.md             user manual (v1)
-  PLAN-M3-ANDROID.md    the plan that took us to native Android
+  docs/archive/         past build plans, handoffs, and mockups
 ```
 
 Arena dependencies run from `:app` through `:engine` to `:rf8-core`.
@@ -275,13 +275,13 @@ PRs, forks, and "I built a bot and it's weird but cool" are all welcome.
 | **[GAMEPLAY-IDEAS.md](GAMEPLAY-IDEAS.md)** | Ideas backlog — candidate sensors, terrain, weapons, modes, ranked by impact/effort, plus anti-goals. Not a spec. |
 | **[PLAN-PRO.md](PLAN-PRO.md)** | Paid-tier roadmap — free tier frozen at 0.6-codes, separate PRO app, shared mechanics, Arena Pack 1, milestones P0–P4. |
 | **[RF8-PLATFORM-SPEC.md](RF8-PLATFORM-SPEC.md)** | Shared RF-8 contract — frozen ISA v1, extensible port registry, compatibility rules, and approved shield timing. |
-| **[PLAN-RF8-MULTIAPP.md](PLAN-RF8-MULTIAPP.md)** | Implementation handoff for extracting the RF-8 core and adding FIRELINE as a separately built app and world engine. |
+| **[PLAN-RF8-MULTIAPP.md](docs/archive/PLAN-RF8-MULTIAPP.md)** | Archived implementation plan for extracting the RF-8 core and adding FIRELINE. |
 | **[FIRELINE-DESIGN.md](FIRELINE-DESIGN.md)** | RF-8: FIRELINE game specification — deterministic fire model, missions, ports, UI, tests, and MVP acceptance criteria. |
 | **[FIRELINE-WEB.md](docs/FIRELINE-WEB.md)** | Browser console behavior, shared engine, firmware storage, and share links. |
 | **[DEPLOY-IIS-WASM.md](docs/DEPLOY-IIS-WASM.md)** | Optimized WebAssembly build and IIS deployment package. |
 | **[MANUAL.md](MANUAL.md)** | User manual — the two modes, the shell, the RF-8 language, combat rules, troubleshooting. |
-| **[PLAN-M3-ANDROID.md](PLAN-M3-ANDROID.md)** | The plan that moved us from LibGDX to a pure native-Android app. |
-| **[IDEA.md](IDEA.md)** | The one-line seed it all started from. |
+| **[PLAN-M3-ANDROID.md](docs/archive/PLAN-M3-ANDROID.md)** | The plan that moved us from LibGDX to a pure native-Android app. |
+| **[IDEA.md](docs/archive/IDEA.md)** | The one-line seed it all started from. |
 
 ---
 

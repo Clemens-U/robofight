@@ -39,7 +39,7 @@ import robofight.fireline.Mission
 import robofight.fireline.Missions
 
 /**
- * FIRELINE MainActivity (PLAN-RF8-MULTIAPP.md 9.2): programmatic views only, no
+ * FIRELINE MainActivity (docs/archive/PLAN-RF8-MULTIAPP.md 9.2): programmatic views only, no
  * XML layouts, no androidx - the Arena house style. Owns the shell (wordmark
  * strip, tagline, FILES | MISSION | RESULT tabs), the FIRELINE-private file
  * store, and the surfaces built so far: FILES, the editor, the MISSION picker
@@ -317,7 +317,7 @@ class MainActivity : Activity() {
      * refused with a notice instead of crashing the tab.
      */
     private fun showMissionRun(mission: Mission, firmwareName: String) {
-        // Progress-based lineup (PLAN-RECONCILE-MAIN-01.md 10 item 6): ids 01 to
+        // Progress-based lineup (docs/archive/PLAN-RECONCILE-MAIN-01.md 10 item 6): ids 01 to
         // 03 are open, 04 to 06 need a recorded SUCCESS in the previous mission.
         // A stored RESULT record naming a mission this install has not earned
         // (an older lineup) is refused with the lock copy instead of running it.

@@ -7,7 +7,7 @@ import robofight.world.*
 
 /**
  * Shield timing suite for the approved contract in RF8-PLATFORM-SPEC.md §6.1
- * (PLAN-RF8-MULTIAPP.md §5 required tests):
+ * (docs/archive/PLAN-RF8-MULTIAPP.md §5 required tests):
  *
  *   SHIELD occupies TWO activation ticks; the completion tick (tick 2) arms a
  *   five-tick protected window that is decremented only AFTER that tick's

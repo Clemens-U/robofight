@@ -10,11 +10,11 @@ LibGDX**. `engine/` = pure JVM (ISA/assembler/VM/world + `robofight/challenge/
 ChallengeFormat.kt` + `robofight/disasm/Disasm.kt`). `app/` = pure Android (programmatic UI).
 
 **Authoritative docs (read these first):**
-- `PLAN-CHALLENGE-CODES.md` — implementation plan. **Stage 3 = R2.** Also the
+- `docs/archive/PLAN-CHALLENGE-CODES.md` — implementation plan. **Stage 3 = R2.** Also the
   "Locked v1 decisions" section near the top.
 - `CHALLENGE-CODES.md` — locked format spec (fields §4, modes §6, display policy §4.1,
   gating §9, error strings §10, validation §11).
-- `MOCKUP-CHALLENGE-R2.html` — visual concept (open in a browser): 4 phone screens
+- `docs/archive/MOCKUP-CHALLENGE-R2.html` — visual concept (open in a browser): 4 phone screens
   (IMPORT, CHALLENGE decoded, IMPORT error, REPLAY) + variant chips. Reuse the app's
   existing phosphor/terminal look, `Press Start 2P`, and `ArenaView`.
 

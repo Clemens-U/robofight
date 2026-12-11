@@ -187,7 +187,7 @@ way in `:fireline-web:wasmJsTest`: `Permalink.encode` must produce exactly these
 
 ## Re-baseline (2026-11-27, engine v4, commit `0e2f957`)
 
-Engine v4 is the main-layout reconciliation (`PLAN-RECONCILE-MAIN-01.md` §10 step 7), carried out
+Engine v4 is the main-layout reconciliation (`docs/archive/PLAN-RECONCILE-MAIN-01.md` §10 step 7), carried out
 with the `PLAN-EDGE-WALLS.md` §10.7 re-baseline recipe: `FIRELINE_ENGINE_VERSION` 4
 (`FirelineRules.kt:21`), stamped into `canonicalState()` (`FirelineWorld.kt:568`) and into every
 stored best-run key. `canonicalState()` writes the version, so every state fingerprint moved —
@@ -317,7 +317,7 @@ form above is what the E2 runs used); the classpath separator on this shell is `
 Two `fixtures.ParityMatrixKt` runs must produce byte-identical TSVs (run it twice and
 compare `md5sum`); that is the determinism proof for the recorded values. Engine changes
 that move a fingerprint require a `FIRELINE_ENGINE_VERSION` bump plus regeneration, and
-the record in `docs/WEB-W2-RECORD.md` documents why. `ParityMatrix.kt` stamps `# commit`
+the record in `docs/archive/WEB-W2-RECORD.md` documents why. `ParityMatrix.kt` stamps `# commit`
 with the live `git rev-parse HEAD` and `# engine v` with `FIRELINE_ENGINE_VERSION`, so a
 regeneration always names the state it measured.
 

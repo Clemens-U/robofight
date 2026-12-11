@@ -1,7 +1,7 @@
 # EDGE E4 RECORD: the web console draws thin edge walls
 
 Step E4 of `PLAN-EDGE-WALLS.md` §7 landed 2026-11-25 on branch
-`codex/edge-walls-e1` on top of the E3 landing (`docs/EDGE-E3-RECORD.md`, whose
+`codex/edge-walls-e1` on top of the E3 landing (`docs/archive/EDGE-E3-RECORD.md`, whose
 §5 and §7 are written here). Scope is `:fireline-web` (4 tracked files) and
 `docs/web` (fixture generators, fixture data, the layout verifier, the frozen
 mockups). `fireline-engine`, `engine`, `rf8-core` and `app` are untouched by
@@ -14,7 +14,7 @@ docs/web/fixtures/limit_probe.tsv docs/web/fixtures/W2ParityFixtures.kt
 docs/web/fixtures/permalink_fixtures.json docs/web/fixtures/permalink_sources.tsv`
 lists nothing. The visual rule is `docs/FIRELINE-WEB.md` **15.8** (the dated
 amendment to the frozen §15 layout lock) and `DESIGN-FIRELINE.md` amendment
-**A-6** (`docs/EDGE-E3-RECORD.md` §7.1).
+**A-6** (`docs/archive/EDGE-E3-RECORD.md` §7.1).
 
 ## 1. What changed
 
@@ -163,7 +163,7 @@ from the result XMLs:
 | `:fireline-web` | `wasmJsNodeTest` | 61 | 0 | 0 | 0 | 7 |
 
 Against the §13.5 matrix: `:fireline-web` 57 -> 61, exactly the 4 new
-`WorldGridTest` cases; `:fireline-app` 52 matches `docs/EDGE-E3-RECORD.md` §4;
+`WorldGridTest` cases; `:fireline-app` 52 matches `docs/archive/EDGE-E3-RECORD.md` §4;
 engine, rf8-core and app counts are the E1b values. `jvmTest` is not a task of
 `:fireline-web` in this repo (the gate-form caveat of `docs/WEB-W3-RECORD.md`
 §11), so the web target measured here is `wasmJsNodeTest`, and the E1b parity
@@ -182,7 +182,7 @@ same edges for the same mission". Three independent channels agree:
 | channel | mission 06 edges / result |
 |---|---|
 | Android unit (`EdgeWallGeometryTest`) | `VERTICAL(5,2)`, `HORIZONTAL(2,1)`, `HORIZONTAL(2,2)`, total 3 for all of `Missions.ALL` |
-| Android device (`EDGE-E3-RECORD.md` §5) | 3 wall-coloured components on the canvas at those borders; card `06 THIN WALL`, `BEST: SUCCESS  TICK 59`; accessibility line `thin walls 3` |
+| Android device (`docs/archive/EDGE-E3-RECORD.md` §5) | 3 wall-coloured components on the canvas at those borders; card `06 THIN WALL`, `BEST: SUCCESS  TICK 59`; accessibility line `thin walls 3` |
 | Web unit (`WorldGridTest`) | `v 5,2`, `h 2,1`, `h 2,2`, `edgeCount() == 3`, 400 cells unchanged |
 | Fixture (`crosscheck.tsv` `WALL` row, `parity_matrix.tsv` `6-reference`) | `wall_count` 3, final `SUCCESS` at tick 59 with `61fe3d4c35449094` |
 | Browser (§7) | 3 `wallseg` nodes at exactly those three borders; run finished at tick 59 reading fingerprint `61fe3d4c` |
@@ -290,7 +290,7 @@ introduced. It is recorded here and left as it is: fixing the pair floor is a
 ## 9. Deviations
 
 1. Integer stroke on the web. Android strokes `cell * 0.14` as a float (6.99 px
-   at a 49.9 px cell, `EDGE-E3-RECORD.md` §5). CSS lengths are painted from a
+   at a 49.9 px cell, `docs/archive/EDGE-E3-RECORD.md` §5). CSS lengths are painted from a
    token that must survive `translate(-50%,0)` centring, so the web recipe
    rounds the same product in two integer steps (half-up, then nearest even, tie
    up) and clamps to [2, 4]. The two surfaces therefore differ by sub-pixel
@@ -311,14 +311,14 @@ introduced. It is recorded here and left as it is: fixing the pair floor is a
    by the `--cell` token, so the key does not change size with the viewport; the
    touch block gives it the Android `cell * 0.185` ratio under the same 4px
    floor (§7 table). The Android swatch is a fixed 24 x 3 dp for the same
-   reason (`GridLegend`, `EDGE-E3-RECORD.md` §1).
+   reason (`GridLegend`, `docs/archive/EDGE-E3-RECORD.md` §1).
 4. No telemetry counter. An earlier draft of §15.8 promised a `walls` telemetry
    row and a `WALL <n>` runout line. `PLAN-EDGE-WALLS.md` §7 E4 does not ask for
    one and the shipped console does not have one, so §15.8 now states what the
    code does (readouts unchanged; the layout's identity - `layoutDigest`,
    `layoutVersion`, `edgeCount`, the two wall copies - stays engine-side, where
    the fixtures read it). The Android accessibility line ` thin walls N` remains
-   the only wall counter on either surface (`EDGE-E3-RECORD.md` §7.3).
+   the only wall counter on either surface (`docs/archive/EDGE-E3-RECORD.md` §7.3).
 5. Snapshot fixture cap. The generated snapshot rows print `tick= 59/300`
    because the snapshot harness caps runs at 300 ticks; mission 06's own limit is
    120 ticks, as the console shows (`tick 37/120`). The cap is the harness's, the
